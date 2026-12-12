@@ -1,0 +1,196 @@
+---
+import { LEFT_SIDEBAR_NAV, getFeaturedAirport } from '../lib/siteData';
+import softwareData from '../data/software-columns.json';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+const featured = getFeaturedAirport();
+
+const hotKeywords = [
+  { label: '机场推荐', href: '/tags/机场推荐/' },
+  { label: '便宜机场', href: '/tags/便宜机场/' },
+  { label: 'IEPL', href: '/tags/IEPL/' },
+  { label: 'IPLC', href: '/tags/IPLC/' },
+  { label: 'VLESS', href: '/tags/VLESS/' },
+  { label: 'TUN模式', href: '/tags/TUN模式/' },
+  { label: 'AI工具', href: '/tags/AI工具/' },
+  { label: 'Clash Verge Rev', href: '/tags/Clash Verge Rev/' },
+];
+
+const aiCategories = [
+  { label: 'AI对话', href: '/ai-tools/#cat-AI对话' },
+  { label: 'AI搜索', href: '/ai-tools/#cat-AI搜索' },
+  { label: 'AI编程', href: '/ai-tools/#cat-AI编程' },
+  { label: 'AI绘画', href: '/ai-tools/#cat-AI绘画' },
+  { label: 'AI视频', href: '/ai-tools/#cat-AI视频' },
+  { label: 'AI智能体', href: '/ai-tools/#cat-AI智能体' },
+  { label: 'AI自动化', href: '/ai-tools/#cat-AI自动化' },
+  { label: 'AI办公', href: '/ai-tools/#cat-AI办公' },
+];
+
+const techLinks = [
+  { label: 'IEPL vs IPLC 专线差异', href: '/articles/iepl-vs-iplc/' },
+  { label: '内网专线+IEPL 架构', href: '/articles/intranet-iepl-architecture/' },
+  { label: 'VLESS 协议全面解析', href: '/articles/vless-protocol-explained/' },
+  { label: 'VPN 与代理本质区别', href: '/articles/vpn-vs-proxy-explained/' },
+  { label: 'URL-Test 真连接测试', href: '/articles/url-test-vs-tcp-ping/' },
+];
+---
+
+<aside aria-label="左侧知识导航" class="space-y-3.5 md:sticky md:top-20">
+  <!-- 1. 核心栏目与机场导航 -->
+  <div class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-muted);">
+        核心栏目与机场导航
+      </h2>
+      <span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-teal-50 text-teal-700">10入口</span>
+    </div>
+    <nav class="space-y-0.5">
+      {LEFT_SIDEBAR_NAV.map((item) => {
+        const active = item.href === currentPath || currentPath === item.href.split('#')[0];
+        return (
+          <a
+            href={item.href}
+            class="flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium no-underline transition-colors hover:bg-teal-50"
+            style={
+              active
+                ? 'background-color: var(--color-hover); color: var(--color-brand-primary-dark); font-weight: 600;'
+                : 'color: var(--color-text-secondary);'
+            }
+          >
+            <span>{item.label}</span>
+            <span
+              class="text-[10px] px-1.5 py-0.5 rounded border"
+              style="background-color: var(--color-bg-card-muted); border-color: var(--color-border); color: var(--color-text-muted);"
+            >
+              {item.badge}
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+
+  <!-- 2. 主推品牌速达卡片 -->
+  <div
+    class="rounded-xl p-3.5 border"
+    style="background: linear-gradient(160deg, #f0fdfa 0%, #ffffff 100%); border-color: var(--color-hover-border);"
+  >
+    <div class="flex items-center justify-between mb-1">
+      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+        Rank #1 主推
+      </span>
+      <span class="text-xs font-bold text-teal-800">{featured.startingPrice}</span>
+    </div>
+    <h3 class="text-sm font-bold m-0 mb-1" style="color: var(--color-text-main);">{featured.name}</h3>
+    <p class="text-[11px] leading-relaxed m-0 mb-2.5" style="color: var(--color-text-secondary);">
+      {featured.lineType} · {featured.protocol} · 优惠码 <code class="font-bold text-teal-800">{featured.coupon}</code>
+    </p>
+    <div class="grid grid-cols-2 gap-1.5">
+      <a href={featured.reviewPath} class="brand-btn-secondary text-center py-1.5 text-[11px] no-underline">
+        独立测评
+      </a>
+      <a
+        href={featured.goPath}
+        rel="nofollow sponsored noopener noreferrer"
+        target="_blank"
+        class="brand-btn-primary text-center py-1.5 text-[11px] no-underline"
+      >
+        官网(推广)
+      </a>
+    </div>
+  </div>
+
+  <!-- 3. 热门关键词 -->
+  <div class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-muted);">
+        热门关键词
+      </h2>
+      <a href="/hot-search/" class="text-[11px] no-underline text-teal-700">专题 →</a>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      {hotKeywords.map((kw) => (
+        <a
+          href={kw.href}
+          class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 no-underline transition-colors"
+        >
+          {kw.label}
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <!-- 4. 网络技术 -->
+  <div class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-muted);">
+        网络技术
+      </h2>
+      <a href="/knowledge/" class="text-[11px] no-underline text-teal-700">全部 →</a>
+    </div>
+    <ul class="space-y-1.5 list-none p-0 m-0">
+      {techLinks.map((t) => (
+        <li>
+          <a href={t.href} class="block text-xs text-slate-700 hover:text-teal-700 no-underline leading-snug">
+            {t.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- 5. AI工具分类 -->
+  <div class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-muted);">
+        AI工具分类
+      </h2>
+      <a href="/ai-tools/" class="text-[11px] no-underline text-teal-700">38款 →</a>
+    </div>
+    <div class="grid grid-cols-2 gap-1.5">
+      {aiCategories.map((c) => (
+        <a
+          href={c.href}
+          class="px-2 py-1 rounded bg-slate-50 hover:bg-teal-50 text-[11px] text-slate-700 hover:text-teal-800 no-underline text-center transition-colors"
+        >
+          {c.label}
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <!-- 6. 软件教程分类 -->
+  <div class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-muted);">
+        软件教程分类
+      </h2>
+      <a href="/software/" class="text-[11px] no-underline text-teal-700">专栏 →</a>
+    </div>
+    <div class="grid grid-cols-3 gap-1 mb-2">
+      {softwareData.platforms.map((p) => (
+        <a
+          href={`/software/${p.slug}/`}
+          class="px-1.5 py-1 rounded bg-teal-50/70 hover:bg-teal-100 text-[11px] font-medium text-teal-900 no-underline text-center"
+        >
+          {p.name}
+        </a>
+      ))}
+    </div>
+    <div class="flex flex-wrap gap-1 pt-1.5 border-t" style="border-color: var(--color-border);">
+      {softwareData.columns.slice(0, 6).map((col) => (
+        <a
+          href={`/software/${col.slug}/`}
+          class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-teal-50 text-[10px] text-slate-700 no-underline"
+        >
+          {col.name}
+        </a>
+      ))}
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,128 @@
+---
+import { MAIN_NAV, SITE_INFO } from '../lib/siteData';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+function isActive(href: string, current: string) {
+  if (href === '/') return current === '/';
+  return current.startsWith(href);
+}
+---
+
+<header
+  class="sticky top-0 z-40 border-b backdrop-blur-md"
+  style="background-color: var(--color-bg-nav); border-color: var(--color-border);"
+>
+  <div class="site-container flex h-16 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2.5 shrink-0 no-underline group">
+      <span
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white font-bold shadow-sm"
+        style="background: linear-gradient(135deg, #065f46, #0d9488);"
+      >
+        <svg class="w-5 h-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 11l18-7-5 16-4.5-6.5L3 11z" />
+        </svg>
+      </span>
+      <div class="leading-tight">
+        <div class="text-base font-bold tracking-tight" style="color: var(--color-text-main);">
+          {SITE_INFO.name}
+        </div>
+        <div class="text-[11px] font-medium" style="color: var(--color-brand-primary-dark);">
+          jichangxxz.homes
+        </div>
+      </div>
+    </a>
+
+    <nav aria-label="主导航" class="hidden xl:flex items-center gap-1">
+      {MAIN_NAV.map((item) => {
+        const active = isActive(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            class:list={[
+              'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors no-underline whitespace-nowrap',
+              active
+                ? 'text-white shadow-xs'
+                : 'hover:bg-teal-50',
+            ]}
+            style={
+              active
+                ? 'background-color: var(--color-brand-primary-dark); color: #ffffff;'
+                : 'color: var(--color-text-secondary);'
+            }
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href="/hot-search/"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors no-underline"
+        style="background-color: var(--color-hover); border-color: var(--color-hover-border); color: var(--color-brand-primary-dark);"
+      >
+        <svg class="w-3.5 h-3.5" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        专题检索
+      </a>
+      <button
+        id="mobile-nav-toggle"
+        type="button"
+        aria-label="展开导航菜单"
+        aria-expanded="false"
+        class="xl:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg border"
+        style="border-color: var(--color-border); color: var(--color-text-main);"
+      >
+        <svg class="w-5 h-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile / Tablet Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    class="hidden xl:hidden border-t px-4 py-3"
+    style="background-color: var(--color-bg-card); border-color: var(--color-border);"
+  >
+    <nav aria-label="移动端主导航" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      {MAIN_NAV.map((item) => {
+        const active = isActive(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            class="px-3 py-2 rounded-lg text-sm font-medium no-underline text-center border"
+            style={
+              active
+                ? 'background-color: var(--color-brand-primary-dark); border-color: var(--color-brand-primary-dark); color: #ffffff;'
+                : 'background-color: var(--color-bg-card-muted); border-color: var(--color-border); color: var(--color-text-secondary);'
+            }
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-nav-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (toggleBtn && drawer) {
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      toggleBtn.setAttribute('aria-expanded', String(isHidden));
+    });
+  }
+</script>

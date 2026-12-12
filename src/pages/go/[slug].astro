@@ -1,0 +1,108 @@
+---
+import { getRankedAirports } from '../../lib/siteData';
+
+export function getStaticPaths() {
+  return getRankedAirports().map((airport) => ({
+    params: { slug: airport.slug },
+    props: { airport },
+  }));
+}
+
+const { airport } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta http-equiv="refresh" content={`0;url=${airport.affiliateUrl}`} />
+    <title>正在前往 {airport.name}（商业推广入口） - 机场学习站</title>
+    <style>
+      body {
+        font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        background: #f4f6f8;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1rem;
+      }
+      .box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        max-width: 500px;
+        width: 100%;
+        padding: 2rem;
+        box-shadow: 0 8px 24px rgba(15, 118, 110, 0.08);
+      }
+      .badge {
+        display: inline-block;
+        background: #f0fdfa;
+        color: #0f766e;
+        border: 1px solid #99f6e4;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+      h1 { font-size: 1.25rem; margin: 0 0 0.75rem; }
+      p { font-size: 0.925rem; color: #475569; line-height: 1.65; margin: 0 0 1rem; }
+      .meta { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.85rem; margin-bottom: 1.25rem; }
+      .btn {
+        display: inline-block;
+        background: #0f766e;
+        color: #ffffff;
+        text-decoration: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-right: 8px;
+      }
+      .btn-sub {
+        display: inline-block;
+        background: #f1f5f9;
+        color: #334155;
+        text-decoration: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="box">
+      <div class="badge">商业推广白名单跳转 · Rank #{airport.rank}</div>
+      <h1>即将前往：{airport.name}</h1>
+      <p>
+        提示：本站仅允许跳转至已登记的 23 家白名单服务商目标。该外部入口包含本站商业推广/邀请返佣关系，已保留原始邀请码。
+      </p>
+      <div class="meta">
+        <div><strong>起步价格：</strong>{airport.startingPrice}</div>
+        <div><strong>线路架构：</strong>{airport.lineType}（{airport.protocol}）</div>
+        <div><strong>专属优惠码：</strong>{airport.coupon}</div>
+      </div>
+      <div>
+        <a
+          class="btn"
+          href={airport.affiliateUrl}
+          rel="nofollow sponsored noopener noreferrer"
+        >
+          立即前往 {airport.name}
+        </a>
+        <a class="btn-sub" href={airport.reviewPath}>返回测评详情</a>
+      </div>
+    </main>
+    <script define:vars={{ targetUrl: airport.affiliateUrl }}>
+      setTimeout(() => {
+        window.location.replace(targetUrl);
+      }, 450);
+    </script>
+  </body>
+</html>

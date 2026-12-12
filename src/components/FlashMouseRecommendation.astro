@@ -1,0 +1,84 @@
+---
+interface Props {
+  pitch?: string;
+  position?: 'mid-article' | 'end-article' | 'sidebar';
+  articleSlug?: string;
+}
+
+const {
+  pitch = '如果你正在了解机场线路、代理协议或网络连接方案，可以进一步查看闪电鼠的套餐资料、线路说明、适用场景及详细测评。',
+  position = 'end-article',
+  articleSlug = '',
+} = Astro.props;
+---
+
+<aside
+  aria-label="闪电鼠机场独立测评推荐"
+  class="my-6 p-5 rounded-xl border bg-gradient-to-br from-teal-50/80 via-white to-slate-50 shadow-sm"
+  style="border-color: var(--color-hover-border);"
+  data-fm-card
+  data-fm-position={position}
+  data-fm-slug={articleSlug}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-700 text-white">Rank #1 主推</span>
+      <span class="text-xs font-semibold text-teal-800">8元/月起 · IEPL+内网专线 · VLESS · 优惠码 sd88</span>
+    </div>
+    <span class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+      含商业推广关系披露
+    </span>
+  </div>
+
+  <h3 class="text-base md:text-lg font-extrabold text-slate-900 m-0 mb-1.5">闪电鼠机场独立测评</h3>
+  <p class="text-xs md:text-sm text-slate-600 m-0 mb-4 leading-relaxed">{pitch}</p>
+
+  <div class="flex flex-wrap items-center gap-2.5">
+    <a
+      href="/airport/shandianshu/"
+      class="px-4 py-2 rounded-lg text-xs md:text-sm font-bold bg-white text-teal-800 border border-teal-300 hover:bg-teal-50 no-underline transition-colors"
+      data-fm-track="review-internal"
+      data-fm-position={position}
+    >
+      查看闪电鼠独立测评
+    </a>
+    <a
+      href="/go/shandianshu/"
+      target="_blank"
+      rel="nofollow sponsored noopener noreferrer"
+      class="px-4 py-2 rounded-lg text-xs md:text-sm font-bold text-white no-underline transition-opacity hover:opacity-90"
+      style="background-color: var(--color-brand-primary);"
+      data-fm-track="affiliate-go"
+      data-fm-position={position}
+    >
+      查看套餐及优惠信息（商业推广）
+    </a>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    if (window.__fmTrackBound) return;
+    window.__fmTrackBound = true;
+    document.addEventListener('click', function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('[data-fm-track]') : null;
+      if (!target) return;
+      try {
+        var key = 'jichangxxz_fm_clicks';
+        var raw = localStorage.getItem(key);
+        var list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) list = [];
+        list.push({
+          pageUrl: window.location.pathname,
+          entryId: target.getAttribute('data-fm-track') || 'unknown',
+          position: target.getAttribute('data-fm-position') || 'unknown',
+          timestamp: new Date().toISOString(),
+        });
+        if (list.length > 200) list = list.slice(-200);
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (_err) {
+        // Ignore storage restrictions in private mode
+      }
+    });
+  })();
+</script>

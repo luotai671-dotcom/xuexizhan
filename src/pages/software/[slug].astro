@@ -1,0 +1,410 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import softwareData from '../../data/software-columns.json';
+import windowsCenter from '../../data/windows-center.json';
+import softwareArch from '../../data/software-architecture.json';
+
+interface SoftwareGuide {
+  slug: string;
+  name: string;
+  updatedAt: string;
+  sections: Array<{ id: string; title: string; content: string }>;
+  faqs: Array<{ question: string; answer: string }>;
+}
+
+const guideModules = import.meta.glob<{ default: SoftwareGuide }>('../../data/software-guides/*.json', {
+  eager: true,
+});
+const guidesBySlug = new Map<string, SoftwareGuide>();
+for (const mod of Object.values(guideModules)) {
+  if (mod?.default?.slug) {
+    guidesBySlug.set(mod.default.slug, mod.default);
+  }
+}
+
+export async function getStaticPaths() {
+  const platformPaths = softwareData.platforms.map((p) => ({
+    params: { slug: p.slug },
+    props: { kind: 'platform' as const, platform: p, column: null },
+  }));
+
+  const columnPaths = softwareData.columns.map((c) => ({
+    params: { slug: c.slug },
+    props: { kind: 'column' as const, platform: null, column: c },
+  }));
+
+  return [...platformPaths, ...columnPaths];
+}
+
+const { kind, platform, column } = Astro.props;
+const allSwArticles = await getCollection('softwareArticles');
+
+const columnSections = [
+  '下载安装',
+  '新手入门',
+  '功能教程',
+  '高级配置',
+  '常见问题',
+  '故障排查',
+  '安全与隐私',
+];
+---
+
+{kind === 'platform' && platform && (
+  <BaseLayout title={platform.title} description={platform.description}>
+    {(() => {
+      const osArticles = allSwArticles.filter(
+        (a) =>
+          a.data.columnSlug === `os-${platform.slug}` ||
+          a.data.os === platform.name ||
+          a.data.os === '全平台'
+      );
+      const compatibleColumns = softwareData.columns.filter((c) =>
+        c.platforms.includes(platform.name)
+      );
+      const platformBreadcrumb = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '首页', item: 'https://jichangxxz.homes/' },
+          { '@type': 'ListItem', position: 2, name: '软件教程', item: 'https://jichangxxz.homes/software/' },
+          { '@type': 'ListItem', position: 3, name: platform.title, item: `https://jichangxxz.homes/software/${platform.slug}/` },
+        ],
+      };
+      return (
+        <div class="space-y-6">
+          <script is:inline type="application/ld+json" set:html={JSON.stringify(platformBreadcrumb)} />
+          <section class="brand-card p-6">
+            <nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+              <a href="/" class="hover:text-teal-700 no-underline text-slate-600">首页</a>
+              <span>/</span>
+              <a href="/software/" class="hover:text-teal-700 no-underline text-slate-600">软件教程</a>
+              <span>/</span>
+              <span class="text-slate-800 font-medium">{platform.name}</span>
+            </nav>
+            <h1 class="text-2xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+              {platform.title}
+            </h1>
+            <p class="text-sm text-slate-600 m-0 leading-relaxed">{platform.description}</p>
+          </section>
+
+          <section class="brand-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-lg font-bold m-0">{platform.name} 专题分类</h2>
+              <span class="text-xs text-teal-700 font-semibold">
+                {platform.slug === 'windows'
+                  ? '七大独立专题页面 · 29 篇深度专题教程与关联专栏'
+                  : '点击下方分类卡片进入独立专题页'}
+              </span>
+            </div>
+            {platform.slug === 'windows' ? (
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {windowsCenter.categories.map((cat, idx) => (
+                  <a
+                    href={`/software/windows/${cat.slug}/`}
+                    class="p-4 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline transition-colors block"
+                    style="border-color: var(--color-border);"
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-sm font-bold text-slate-900">
+                        0{idx + 1}. {cat.name}
+                      </span>
+                      <span class="text-[11px] px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-semibold">
+                        共 {cat.plannedArticles.length + cat.existingSoftwareArticleIds.length + cat.existingBlogSlugs.length} 篇已发布
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-600 m-0 mb-2 line-clamp-2 leading-relaxed">{cat.description}</p>
+                    <div class="text-[11px] font-semibold text-teal-700">进入 {cat.name} 独立专题 →</div>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              (() => {
+                const archOs = softwareArch.platforms.find((o) => o.slug === platform.slug);
+                if (!archOs) return null;
+                return (
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {archOs.categories.map((cat, idx) => (
+                      <a
+                        href={`/software/${platform.slug}/${cat.slug}/`}
+                        class="p-4 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline transition-colors block"
+                        style="border-color: var(--color-border);"
+                      >
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                          <span class="text-sm font-bold text-slate-900">
+                            0{idx + 1}. {cat.name}
+                          </span>
+                          <span class="text-[11px] px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-semibold">
+                            {archOs.existingSwIds.length + archOs.existingBlogSlugs.length} 篇关联 · {cat.plans.length} 篇规划
+                          </span>
+                        </div>
+                        <p class="text-xs text-slate-600 m-0 mb-2 line-clamp-2 leading-relaxed">{cat.desc}</p>
+                        <div class="text-[11px] font-semibold text-teal-700">进入 {cat.name} 独立专题 →</div>
+                      </a>
+                    ))}
+                  </div>
+                );
+              })()
+            )}
+          </section>
+
+          <section class="brand-card p-5">
+            <h2 class="text-lg font-bold m-0 mb-3">支持 {platform.name} 的独立软件专栏</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {compatibleColumns.map((col) => (
+                <a
+                  href={`/software/${col.slug}/`}
+                  class="p-3.5 rounded-xl border bg-slate-50 hover:bg-teal-50 no-underline block"
+                  style="border-color: var(--color-border);"
+                >
+                  <div class="font-bold text-sm text-slate-900">{col.name}</div>
+                  <div class="text-xs text-slate-600 mt-1 line-clamp-2">{col.tagline}</div>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section class="brand-card p-5">
+            <h2 class="text-lg font-bold m-0 mb-3">{platform.name} 相关教程文章（{osArticles.length} 篇）</h2>
+            <div class="space-y-3">
+              {osArticles.map((art) => (
+                <a
+                  href={`/software/article/${art.id}/`}
+                  class="block p-4 rounded-xl border bg-slate-50/70 hover:bg-teal-50/60 no-underline transition-colors"
+                  style="border-color: var(--color-border);"
+                >
+                  <div class="flex items-center gap-2 text-[11px] text-teal-700 font-semibold mb-1">
+                    <span>{art.data.topic}</span>
+                    <span>·</span>
+                    <span>{art.data.os}</span>
+                    <span>·</span>
+                    <span>{art.data.updatedAt}</span>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900 mb-1">{art.data.title}</div>
+                  <div class="text-xs text-slate-600">{art.data.description}</div>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      );
+    })()}
+  </BaseLayout>
+)}
+
+{kind === 'column' && column && (
+  <BaseLayout title={`${column.name} 独立专栏`} description={column.description}>
+    {(() => {
+      const colArticles = allSwArticles.filter((a) => a.data.columnSlug === column.slug);
+      const guide = guidesBySlug.get(column.slug);
+      const columnBreadcrumb = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '首页', item: 'https://jichangxxz.homes/' },
+          { '@type': 'ListItem', position: 2, name: '软件专栏', item: 'https://jichangxxz.homes/software/' },
+          { '@type': 'ListItem', position: 3, name: column.name, item: `https://jichangxxz.homes/software/${column.slug}/` },
+        ],
+      };
+      const softwareAppSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: column.name,
+        description: column.description,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: column.platforms.join(', '),
+        url: column.officialUrl,
+      };
+      const faqSchema = guide?.faqs?.length
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: guide.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          }
+        : null;
+      return (
+        <div class="space-y-6">
+          <script is:inline type="application/ld+json" set:html={JSON.stringify(columnBreadcrumb)} />
+          <script is:inline type="application/ld+json" set:html={JSON.stringify(softwareAppSchema)} />
+          {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+          <!-- 软件介绍 & 官方入口 & 支持平台 -->
+          <section class="brand-card p-6">
+            <nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+              <a href="/" class="hover:text-teal-700 no-underline text-slate-600">首页</a>
+              <span>/</span>
+              <a href="/software/" class="hover:text-teal-700 no-underline text-slate-600">软件专栏</a>
+              <span>/</span>
+              <span class="text-slate-800 font-medium">{column.name}</span>
+            </nav>
+
+            <div class="text-xs font-semibold text-teal-700 mb-1">独立软件专栏 · {column.tagline}</div>
+            <h1 class="text-2xl md:text-3xl font-extrabold m-0 mb-2.5" style="color: var(--color-text-main);">
+              {column.name} 专题主页
+            </h1>
+            <p class="text-sm text-slate-700 m-0 mb-4 leading-relaxed">{column.description}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+                <div class="text-slate-500 mb-1">官方入口</div>
+                <a href={column.officialUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 break-all">
+                  {column.officialUrl}
+                </a>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+                <div class="text-slate-500 mb-1">支持平台</div>
+                <div class="font-bold text-slate-900">{column.platforms.join(' / ')}</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-xs text-amber-900">
+              <strong>版本更新与兼容提示：</strong> {column.versionNote}
+            </div>
+          </section>
+
+          <!-- 专栏板块索引（专属功能分类卡片） -->
+          <section class="brand-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-lg font-bold m-0">{column.name} 专属功能分类</h2>
+              {column.platforms.includes('Windows') && (
+                <a href="/software/windows/" class="text-xs font-semibold text-teal-700 hover:underline no-underline">
+                  返回 Windows 专题中心 →
+                </a>
+              )}
+            </div>
+            {(() => {
+              const archSw = softwareArch.software.find((s) => s.slug === column.slug);
+              if (!archSw) {
+                return (
+                  <div class="flex flex-wrap gap-2">
+                    {columnSections.map((sec) => (
+                      <span class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">
+                        {sec}
+                      </span>
+                    ))}
+                  </div>
+                );
+              }
+              return (
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {archSw.categories.map((cat, idx) => (
+                    <a
+                      href={`/software/${column.slug}/${cat.slug}/`}
+                      class="p-3.5 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline transition-colors block"
+                      style="border-color: var(--color-border);"
+                    >
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-sm font-bold text-slate-900">0{idx + 1}. {cat.name}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-semibold">
+                          {cat.plans.length} 篇规划
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-600 m-0 mb-1.5 line-clamp-2">{cat.desc}</p>
+                      <div class="text-[11px] font-semibold text-teal-700">进入 {cat.name} →</div>
+                    </a>
+                  ))}
+                </div>
+              );
+            })()}
+          </section>
+
+          {(() => {
+            const winPlan = windowsCenter.softwarePlans.find((sp) => sp.slug === column.slug);
+            if (!winPlan) return null;
+            return (
+              <section class="brand-card p-5">
+                <h2 class="text-lg font-bold m-0 mb-1.5">{column.name} Windows 专栏路线（安装 / 配置 / 使用 / 故障排查）</h2>
+                <p class="text-xs text-slate-600 m-0 mb-3">核心覆盖：{winPlan.windowsFocus}</p>
+                <div class="space-y-2.5">
+                  {winPlan.articles.map((item) => (
+                    <div class="p-3.5 rounded-xl border bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="border-color: var(--color-border);">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] mb-1">
+                          <span class={`px-2 py-0.5 rounded font-semibold ${item.stage === '已发布' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
+                            {item.stage}
+                          </span>
+                          <span class="text-slate-600 font-medium">{item.type}</span>
+                        </div>
+                        <div class="text-sm font-bold text-slate-900">{item.title}</div>
+                      </div>
+                      {item.stage === '已发布' ? (
+                        <a href={item.url} class="text-xs font-semibold text-teal-700 hover:underline no-underline shrink-0">
+                          阅读文章 →
+                        </a>
+                      ) : (
+                        <code class="text-[11px] text-slate-500 bg-white px-2 py-1 rounded border shrink-0" style="border-color: var(--color-border);">
+                          {item.url}
+                        </code>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
+
+          <!-- 全部文章 -->
+          <section class="brand-card p-5">
+            <h2 class="text-lg font-bold m-0 mb-3">{column.name} 专栏全部文章（{colArticles.length} 篇）</h2>
+            <div class="space-y-3">
+              {colArticles.map((art) => (
+                <a
+                  href={`/software/article/${art.id}/`}
+                  class="block p-4 rounded-xl border bg-slate-50/70 hover:bg-teal-50/60 no-underline transition-colors"
+                  style="border-color: var(--color-border);"
+                >
+                  <div class="flex items-center gap-2 text-[11px] text-teal-700 font-semibold mb-1">
+                    <span>{art.data.topic}</span>
+                    <span>·</span>
+                    <span>适用：{art.data.os}</span>
+                    <span>·</span>
+                    <span>更新：{art.data.updatedAt}</span>
+                  </div>
+                  <div class="text-base font-bold text-slate-900 mb-1">{art.data.title}</div>
+                  <div class="text-xs text-slate-600 leading-relaxed">{art.data.description}</div>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          {guide && (
+            <>
+              <section class="brand-card p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h2 class="text-lg font-bold m-0">{column.name} 独立完整使用指南目录</h2>
+                  <span class="text-xs text-slate-500">最后核实：{guide.updatedAt}</span>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-5">
+                  {guide.sections.map((sec) => (
+                    <a
+                      href={`#${sec.id}`}
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border no-underline transition-colors"
+                      style="border-color: var(--color-border);"
+                    >
+                      {sec.title}
+                    </a>
+                  ))}
+                </div>
+                <div class="space-y-5">
+                  {guide.sections.map((sec) => (
+                    <div id={sec.id} class="pt-4 border-t first:pt-0 first:border-t-0" style="border-color: var(--color-border);">
+                      <h3 class="text-base font-bold text-slate-900 m-0 mb-2">{sec.title}</h3>
+                      <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{sec.content}</div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <FaqSection faqs={guide.faqs} title={`${column.name} 专属常见问题解答（FAQ）`} />
+            </>
+          )}
+        </div>
+      );
+    })()}
+  </BaseLayout>
+)}

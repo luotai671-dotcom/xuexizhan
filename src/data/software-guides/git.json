@@ -1,0 +1,84 @@
+{
+  "slug": "git",
+  "name": "Git",
+  "updatedAt": "2026-12-13",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "1. 软件介绍及适用场景",
+      "content": "Git 是由 Linus Torvalds 于 2005 年主导创建的开源分布式版本控制系统，如今已成为全球软件工程、开源协作与技术文档管理的事实标准。与传统的集中式版本控制系统（如 SVN）不同，Git 的每位开发者本地都完整保存着整个代码仓库的历史提交记录与分支结构，即使在完全离线状态下也能进行提交、查看历史差异、创建分支与回退版本。\n\nGit 的适用场景十分广泛：第一，个人与团队的代码开发协作，通过分支隔离新功能与缺陷修复，结合 Pull Request 或 Merge Request 进行代码审查与持续集成；第二，技术博客、学术论文（LaTeX/Markdown）与配置文件的版本追踪，防止误删或覆盖重要修改；第三，配合 GitHub、GitLab、Gitee 等远程托管平台进行开源项目贡献与自动化部署；第四，作为众多包管理器与工具链（如 Homebrew、npm、Go Modules、Obsidian Git 插件）的底层依赖。在平台支持边界上，Git 官方原生支持 Windows、macOS 与 Linux 桌面及服务器环境，而 iOS、Android、iPadOS 并无 Git 官方原生客户端（移动端通常需依赖第三方应用或终端模拟环境）。"
+    },
+    {
+      "id": "download",
+      "title": "2. 官方下载渠道",
+      "content": "获取 Git 应始终通过官方网站或各操作系统受信任的官方包管理器，避免下载来源不明的“绿色修改版”。Git 官方网站为 `https://git-scm.com/`，其下载中心 `https://git-scm.com/downloads` 为不同操作系统提供了明确指引。\n\n具体渠道如下：Windows 用户可在官网下载由官方维护的 Git for Windows 安装包（含 64 位与 ARM64 版本，同时内置 Git Bash 模拟终端与 Git GUI），或在 PowerShell 中运行 `winget install --id Git.Git -e --source winget`；macOS 用户有两种官方推荐方式，其一是在终端运行 `xcode-select --install` 安装苹果随 Xcode 命令行工具分发的版本，其二是通过 Homebrew 执行 `brew install git` 获取与上游同步的最新版本；Linux 用户通常无需手动编译，直接使用发行版官方源即可安装，例如 Ubuntu/Debian 执行 `sudo apt update && sudo apt install git`，Fedora/RHEL 执行 `sudo dnf install git`，Arch Linux 执行 `sudo pacman -S git`。"
+    },
+    {
+      "id": "requirements",
+      "title": "3. 系统要求",
+      "content": "作为轻量级命令行与文件系统工具，Git 对硬件与系统资源的消耗极低，几乎可以在所有现代桌面及服务器环境中流畅运行。在 Windows 平台上，Git for Windows 支持 Windows 8.1、Windows 10 与 Windows 11（包括 x86_64 与 ARM64 架构），安装所需磁盘空间约 300MB 至 500MB（包含内置的 MinGW/MSYS2 Unix 工具链与 OpenSSH 客户端），内存 512MB 以上即可满足常规仓库操作。\n\n在 macOS 平台上，支持当前主流的 macOS（Apple Silicon M 系列与 Intel 架构均原生支持），通过 Xcode Command Line Tools 或 Homebrew 安装均只需数百兆空间。在 Linux 平台上，几乎所有现代发行版（Ubuntu、Debian、Fedora、Arch、Alpine 等）均在基础软件源中提供 Git，在无图形界面的纯命令行服务器上也能完整运行。需要注意的是，虽然 Git 本体轻量，但若克隆包含海量二进制资产或超长历史的巨型单体仓库（Monorepo），仍建议预留充足的磁盘空间与内存，并配合浅克隆（`--depth`）或部分克隆（`--filter`）参数使用。"
+    },
+    {
+      "id": "install",
+      "title": "4. 安装与卸载",
+      "content": "Windows 平台双击 Git for Windows 安装程序后，建议重点关注几个关键向导步骤：默认编辑器可根据习惯选择 Visual Studio Code 或 Vim；“Adjusting the name of the initial branch in new repositories”建议选择 `main`；“Adjusting your PATH environment”保持默认的“Git from the command line and also from 3rd-party software”；SSH 客户端选择自带的 OpenSSH；行尾换行符处理（Configuring the line ending conversions）在 Windows 上推荐保持默认的“Checkout Windows-style, commit Unix-style line endings”，并勾选安装内置的 Git Credential Manager（GCM）凭据管理器。macOS 若通过 `brew install git` 安装，请确保 `/opt/homebrew/bin`（Apple Silicon）在 `$PATH` 中优先于 `/usr/bin`，以便调用新版 Git。Linux 直接通过 `apt` 或 `dnf` 安装即可，安装后运行 `git --version` 验证。\n\n卸载方法因平台而异：Windows 用户可在“设置 -> 应用 -> 安装的应用”中找到 Git 执行卸载向导，若需彻底重置个人配置可手动删除用户目录下的 `.gitconfig` 与 `.git-credentials`；macOS 通过 Homebrew 安装的可执行 `brew uninstall git`；Linux 可使用 `sudo apt remove git` 或对应包管理器命令卸载。"
+    },
+    {
+      "id": "setup",
+      "title": "5. 初次配置",
+      "content": "安装完成后，在使用前必须先配置身份标识，否则执行提交时会报错提示未知作者。在终端依次执行：`git config --global user.name \"你的名字\"` 与 `git config --global user.email \"你的邮箱\"`（若用于 GitHub 协作，建议与 GitHub 账号绑定邮箱或隐私邮箱保持一致）。同时建议设置默认主分支名称与换行符策略：`git config --global init.defaultBranch main`，在 macOS/Linux 上执行 `git config --global core.autocrlf input`（Windows 保持 `true`），避免跨系统协作时出现整文件换行符冲突。\n\n若需连接 GitHub、GitLab 等平台，推荐配置 SSH 密钥免密认证或使用 Git Credential Manager。生成现代 Ed25519 密钥的命令为 `ssh-keygen -t ed25519 -C \"你的邮箱\"`，一路回车后将 `~/.ssh/id_ed25519.pub` 公钥内容复制到托管平台账户设置中，再用 `ssh -T git@github.com` 测试连通性。若本地网络需通过代理访问远程仓库，可按协议分别配置：`git config --global http.proxy http://127.0.0.1:7890` 与 `git config --global https.proxy http://127.0.0.1:7890`（SSH 协议代理需在 `~/.ssh/config` 中单独配置 `ProxyCommand`）。"
+    },
+    {
+      "id": "features",
+      "title": "6. 核心功能",
+      "content": "Git 的强大之处源于其简洁而严密的数据模型。第一，工作区（Working Directory）、暂存区（Staging Area / Index）与本地仓库（Repository）三段式架构：开发者可以先用 `git add` 精确挑选部分修改进入暂存区，再通过 `git commit` 生成原子性的快照记录，从而保持提交历史的清晰可读。第二，极速轻量级分支与合并：Git 的分支本质上只是指向某次提交的可变指针，创建（`git switch -c`）与切换分支几乎在毫秒级完成，配合三路合并（Merge）与变基（Rebase）策略，能灵活支撑多人并行开发。\n\n第三，完整的可追溯性与撤销能力：通过 `git log --oneline --graph` 可直观审视分支演进脉络，`git diff` 可逐行对比工作区、暂存区与任意历史提交之间的差异；误操作时可利用 `git restore` 撤销工作区更改、`git reset` 移动分支指针或 `git reflog` 找回误删的提交记录。第四，分布式远程同步与变基工作流：支持同时关联多个远程仓库（`origin`、`upstream`），并通过 `git stash` 临时储藏未完成的工作现场以快速切换上下文。"
+    },
+    {
+      "id": "tutorial",
+      "title": "7. 完整使用教程",
+      "content": "以下通过完整日常工作流演示 Git 的标准操作。场景一，从零创建并推送本地项目：在项目根目录执行 `git init` 初始化仓库，创建 `README.md` 与 `.gitignore`（排除 `node_modules/`、`.env` 等无需追踪的文件）。执行 `git status` 查看未追踪文件，运行 `git add .` 将变更加入暂存区，随后执行 `git commit -m \"feat: 初始化项目结构\"` 完成首次提交。接着在代码托管平台新建空仓库，复制其地址并运行 `git remote add origin <仓库地址>`，最后执行 `git push -u origin main` 建立本地与远程分支关联并推送代码。\n\n场景二，克隆项目与分支协作开发：使用 `git clone <仓库地址>` 拉取现有项目到本地并进入目录。开发新功能前切勿直接在 `main` 分支修改，应先运行 `git pull --rebase origin main` 同步最新代码，再执行 `git switch -c feat/login` 创建并切换到新分支。在完成编码与测试后，依次运行 `git add -p`（交互式审查每处修改）与 `git commit -m \"feat: 实现登录验证\"`，最后执行 `git push -u origin feat/login` 推送分支至远端并发起 Pull Request。若远程主干已有更新，可切回 `main` 拉取更新后再在功能分支执行 `git rebase main` 保持提交历史线性整洁。"
+    },
+    {
+      "id": "common-issues",
+      "title": "8. 常见问题",
+      "content": "日常使用中最常遇到的问题之一是认证失败：自 2021 年起 GitHub 已全面停止支持在命令行中直接输入账户密码进行 HTTPS 推送，若仍输入登录密码会报错 `Support for password authentication was removed`。解决方法是改用 SSH 密钥认证，或使用 Git for Windows/macOS 内置的 Git Credential Manager 通过浏览器 OAuth 授权或个人访问令牌（PAT）登录。\n\n第二个常见问题是中文文件名显示为八进制转义乱码（如 `\\344\\270\\255\\346\\226\\207`）：只需执行 `git config --global core.quotepath false` 即可正常显示 UTF-8 中文路径。第三个常见问题是配置全局代理后，访问国内镜像或内网 GitLab 反而变慢或失败：此时不建议全局开启 `http.proxy`，而应改为按域名定向配置代理，例如仅针对 GitHub 启用代理：`git config --global http.https://github.com.proxy http://127.0.0.1:7890`。第四个问题是推送时报错 `non-fast-forward`（被拒绝）：这说明远程仓库存在本地尚未拉取的新提交，需先执行 `git pull --rebase` 整合远端更新后再重新 `git push`。"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "9. 故障排查",
+      "content": "当 `git clone` 或 `git push` 出现网络与协议层异常时，可按以下方法定位根因。第一，HTTPS 克隆报错 `LibreSSL SSL_connect: SSL_ERROR_SYSCALL` 或 `Failed to connect to github.com port 443`：通常是代理未生效、代理端口错误或 TLS 握手被干扰所致。可先用 `git config --global --list` 检查 `http.proxy` 与 `https.proxy` 是否残留了失效端口；若不需要代理请用 `git config --global --unset http.proxy` 清除；若启用了环境变量代理，请同时检查终端的 `HTTP_PROXY` 与 `ALL_PROXY` 变量。\n\n第二，SSH 连接报错 `ssh: connect to host github.com port 22: Connection timed out`：部分校园网、公司内网或路由器防火墙会阻断 22 端口。此时可测试 GitHub 官方提供的 443 端口 SSH 备用入口，在 `~/.ssh/config` 中为 `github.com` 添加 `Hostname ssh.github.com` 与 `Port 443`，再用 `ssh -T git@github.com` 验证。第三，Windows 下执行命令报错 `fatal: detected dubious ownership in repository`：这是新版 Git 的安全保护机制，当仓库目录所有者与当前 Windows 账户不一致（常见于 U 盘、WSL 跨盘访问或管理员与普通用户混用）时触发，确认目录可信后运行 `git config --global --add safe.directory <仓库路径>` 即可解除限制。"
+    },
+    {
+      "id": "security",
+      "title": "10. 安全注意事项",
+      "content": "代码仓库一旦推送至公共托管平台，历史提交记录便极易被自动化爬虫抓取，因此安全规范至关重要。第一，严禁将任何密码、API 密钥、云服务 AccessKey、数据库连接串或 `.env` 环境变量文件提交到 Git 仓库中；务必在首次提交前就建立完善的 `.gitignore` 规则。即使事后通过新提交删除了敏感文件，该文件依然完整保存在历史 Commit 记录中，必须立即吊销泄露的密钥，并使用 `git filter-repo` 等工具彻底重写并清理历史记录。\n\n第二，谨慎克隆与运行来源不明的第三方仓库：部分恶意仓库可能包含恶意的 Git Hooks（位于 `.git/hooks/`）或诱骗性构建脚本，请勿随意使用未经审计的外部 `.git` 目录，这也是 Git 引入 `safe.directory` 检查的原因之一。第三，妥善保管本地 `~/.ssh` 私钥文件，建议为私钥设置密码短语（Passphrase），并在 Linux/macOS 上确保私钥权限为 `600`（仅当前用户可读）。第四，对于核心生产项目，建议开启提交签名（支持 GPG 或更轻量的 SSH 签名：`git config --global gpg.format ssh`），防止他人伪造提交者邮箱冒名提交代码。"
+    },
+    {
+      "id": "compatibility",
+      "title": "11. 版本兼容性",
+      "content": "Git 具备极佳的向后兼容性，旧版客户端通常也能读取新版生成的仓库对象格式，但近年来引入的新特性与默认行为变更仍需留意。首先，默认主分支名变更：Git 2.28 及以上版本才支持 `init.defaultBranch` 配置项，而 GitHub 等平台已将新建仓库默认分支从 `master` 迁移为 `main`；若仍在使用极老旧的 Linux 发行版（如 CentOS 7 自带的 Git 1.8.3），不仅缺少 `git switch`、`git restore`（2.23 引入）等现代友好命令，也无法直接使用 `--orphan` 新参数或部分现代凭据接口，建议通过软件源或源码升级至 Git 2.30 以上版本。\n\n其次，关于安全机制与协议变更：Git 2.35.2 起全面引入了 `safe.directory` 目录所有权校验，用于防御 CVE-2022-24765 提权漏洞；Git 2.34 起原生支持使用 SSH 密钥进行 Commit 签名，大幅降低了 GPG 配置门槛。此外，在大型仓库处理上，部分克隆（Partial Clone，`--filter=blob:none`）与稀疏检出（`git sparse-checkout`）在 Git 2.25 及之后版本才趋于成熟稳定，团队若统一采用现代工作流，建议成员保持 Git 客户端在近两年的主流发行版范围内。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "HTTPS 克隆和 SSH 克隆有什么区别？日常应该选哪一种？",
+      "answer": "这两种协议都是连接远程仓库的主流传输方式，底层的代码版本同步能力完全一致，主要区别体现在身份认证机制、端口使用以及网络穿透能力上。前一种方式通过四四三加密端口传输数据，更容易穿透管理严格的企业防火墙与校园网络，也能够直接复用本机已配置好的网页代理通道，配合官方自带的凭据管理器只需在浏览器中完成一次授权即可长期免密操作；而后一种方式默认走二十二号端口，依靠本地非对称公钥与私钥对完成静默认证，无需频繁更换访问令牌，非常适合自动化脚本与服务器部署。日常个人开发两者皆可，若经常在代理环境下切换建议优先使用网页安全传输协议；若在纯终端下高频操作多个代码托管账户则推荐密钥方式。"
+    },
+    {
+      "question": "为什么我已经配置了 .gitignore，但修改某个文件时 Git 还是提示变更？",
+      "answer": "这是一个非常经典的机制误区：忽略规则文件仅对尚未被版本库追踪的全新文件生效，而无法自动屏蔽已经被纳入版本管理的历史文件。如果某个配置文件、临时日志或编译产物在加入忽略列表之前就已经执行过添加并提交到了仓库历史记录中，那么后续无论怎样修改忽略规则，版本控制引擎都会继续追踪它的每一次改动，不会主动停止记录。解决该问题的标准做法是先在终端执行 `git rm --cached <文件路径>`，这条命令的含义是仅从暂存区和后续追踪列表中移除目标文件，同时完整保留本地磁盘上的原始实体文件，随后再提交一次变更即可让忽略规则正式起效。"
+    },
+    {
+      "question": "不小心把大文件或包含密码的配置文件提交到了本地，还没 push 怎么办？",
+      "answer": "只要还没有执行推送命令把本地记录上传到公共远程仓库，所有的本地提交历史都属于可控范围，完全可以安全地进行修改和撤回。如果刚刚完成最新一次提交就立刻发现了失误，可以直接在终端运行 `git reset --soft HEAD~1`，将最近一次提交退回到暂存区状态，此时你的工作区代码改动不会有任何丢失，接着把包含敏感密钥的文件或大体积安装包移出暂存区并写入忽略规则文件，再重新执行提交即可。如果错误提交已经隔了好几个历史版本，建议先通过提交日志找到出错节点之前的正常版本编号，再结合交互式变基或历史清理工具彻底剔除对应文件后重新整理分支。"
+    },
+    {
+      "question": "git pull 和 git fetch 有什么区别？为什么推荐 git pull --rebase？",
+      "answer": "拉取更新时，仅仅执行获取远端数据的命令只会把远程仓库最新的提交对象、分支引用和标签记录下载到本地缓存中，完全不会改动你当前正在编辑的工作区文件和本地分支指针，因此操作非常安全，非常适合在合并前先逐行审查远端代码的实际变化。而直接执行完整拉取命令本质上是先获取远端数据，紧接着自动触发一次合并操作。当本地开发分支和远端主干各自都产生了新提交时，默认合并策略会额外生成一条分叉合并记录，导致历史线变得杂乱。如果在拉取时附加变基参数，系统会先临时摘下本地尚未推送的提交，待同步远端最新基线后再将本地提交逐一重放上去，从而保持项目历史呈一条清晰的直线。"
+    },
+    {
+      "question": "为什么在 Windows 上用 Git，经常提示文件整篇都被修改了？",
+      "answer": "这种现象几乎都是由不同操作系统之间行尾换行符标准不统一引起的。微软桌面系统在文本文件中默认采用回车符加换行符两个控制字符作为行尾结束标志，而苹果桌面系统与各类开源操作系统则统一采用单个换行符作为行尾结束标志。如果团队成员使用不同系统的编辑器协作开发同一份代码仓库，且未统一配置版本控制器的换行符自动转换策略，编辑器保存文件时就会将整篇源码的换行符全部替换掉，从而导致差异对比工具误判为全篇代码遭到修改。建议微软系统用户保持全局开启自动转换配置，苹果与开源系统用户设置为仅在提交时转换为标准换行符，更彻底的方案是在仓库根目录添加属性配置文件来统一约定团队规范。"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-12T23:30:00+08:00",
+    "policy": "第1名闪电鼠固定，第2名大佬云固定，第3-6名(榴莲云/环球梯/神行加速/云界线)首次随机并永久锁定，第7名极连云固定，第8-23名首次随机并永久锁定。禁止在重建或更新时重新随机。",
+    "totalRanked": 23
+  },
+  "order": [
+    {
+      "rank": 1,
+      "slug": "shandianshu",
+      "lockType": "fixed"
+    },
+    {
+      "rank": 2,
+      "slug": "dalaoyun",
+      "lockType": "fixed"
+    },
+    {
+      "rank": 3,
+      "slug": "huanqiuti",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 4,
+      "slug": "yunjiexian",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 5,
+      "slug": "shenxing",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 6,
+      "slug": "liulianyun",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 7,
+      "slug": "jilianyun",
+      "lockType": "fixed"
+    },
+    {
+      "rank": 8,
+      "slug": "ermaoyun",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 9,
+      "slug": "lingdongyun",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 10,
+      "slug": "shunyun",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 11,
+      "slug": "xingdaomeng",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 12,
+      "slug": "guangnianti",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 13,
+      "slug": "feiv",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 14,
+      "slug": "bianyuan",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 15,
+      "slug": "yuntu",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 16,
+      "slug": "sujie",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 17,
+      "slug": "tiziyun",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 18,
+      "slug": "shanyue",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 19,
+      "slug": "yinxingren",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 20,
+      "slug": "kunpeng",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 21,
+      "slug": "langwang",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 22,
+      "slug": "guangsuyun",
+      "lockType": "initial-shuffle-locked"
+    },
+    {
+      "rank": 23,
+      "slug": "muguang",
+      "lockType": "initial-shuffle-locked"
+    }
+  ]
+}

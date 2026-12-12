@@ -1,0 +1,37 @@
+---
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  faqs: FaqItem[];
+}
+
+const {
+  title = '常见问题与解答（FAQ）',
+  subtitle = '以下问答基于本页核心内容与公开技术规范整理，均与页面可见信息保持一致。',
+  faqs = [],
+} = Astro.props;
+---
+
+{faqs.length > 0 && (
+  <section class="brand-card p-5 md:p-6" aria-label={title}>
+    <div class="mb-4 pb-2.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-lg font-bold m-0" style="color: var(--color-text-main);">{title}</h2>
+      <p class="text-xs text-slate-500 m-0 mt-1">{subtitle}</p>
+    </div>
+    <div class="space-y-3">
+      {faqs.map((faq, idx) => (
+        <div class="p-4 rounded-xl bg-slate-50/80 border" style="border-color: var(--color-border);">
+          <h3 class="text-sm font-bold text-slate-900 m-0 mb-1.5">
+            Q{idx + 1}：{faq.question}
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-700 m-0 leading-relaxed">{faq.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+)}

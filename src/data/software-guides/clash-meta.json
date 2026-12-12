@@ -1,0 +1,84 @@
+{
+  "slug": "clash-meta",
+  "name": "Clash.Meta (Mihomo)",
+  "updatedAt": "2026-12-13",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "1. 软件介绍及适用场景",
+      "content": "Clash.Meta（现已正式更名为 Mihomo）是一款基于 Go 语言编写的开源、高性能、多协议规则代理内核（Core）。在原版 Clash 内核停止更新并归档之后，由 MetaCubeX 社区维护的 Clash.Meta/Mihomo 迅速成为了整个 Clash 生态事实上的新一代标准引擎。需要明确的是，Mihomo 本身是一个无图形界面的纯命令行内核程序，它既可以直接作为 Clash Verge Rev、Clash Nyanpasu、FlClash 或 OpenWrt 路由插件（如 OpenClash、Nikki）的底层核心被调度运行，也可以在 Linux 服务器、软路由、Docker 容器或树莓派等无头（Headless）环境中通过 systemd 独立守护运行，并配合 Metacubexd、Yacd 等纯静态 Web 面板实现远程可视化管理。它特别适合追求极低资源占用、需要完整支持现代抗封锁协议，或需要在家庭旁路由与服务器网关上实现全网透明代理的高级用户。"
+    },
+    {
+      "id": "download",
+      "title": "2. 官方下载渠道",
+      "content": "Mihomo 内核的所有源码与编译产物均公开托管在 GitHub 官方组织仓库中（https://github.com/MetaCubeX/mihomo/releases），官方中文技术文档与配置规范手册则位于 MetaCubeX Wiki（https://wiki.metacubex.one/）。在 GitHub Releases 页面下载二进制文件时，需严格核对硬件架构与指令集：x86_64 桌面与服务器通常选择 `mihomo-linux-amd64-v3`（支持 AVX2 的现代处理器）或兼容性最广的 `mihomo-linux-amd64-compatible`；ARM64 架构如树莓派 4/5、Apple Silicon 或 ARM 云服务器应选择 `arm64` 版本；老旧 MIPS 路由器则需选择对应的 `mipsle` 软浮点版本。如果您是普通桌面用户，通常无需手动单独下载内核，直接安装集成了该内核的 Clash Verge Rev 等 GUI 客户端即可自动获得内核更新。"
+    },
+    {
+      "id": "requirements",
+      "title": "3. 系统要求",
+      "content": "得益于 Go 语言的静态编译特性与高并发协程模型，Mihomo 内核无需安装任何外部运行时依赖，单个可执行文件即可直接运行，对硬件环境极其友好。它原生支持 Linux（含各类发行版及 OpenWrt 嵌入式系统）、Windows（amd64/386/arm64）、macOS（amd64/arm64）以及 FreeBSD。在基础代理模式下，内核本身仅占用约 20MB 到 40MB 的物理内存；若开启了完整的 GeoSite/GeoIP 数据库或加载大规模 `rule-providers` 规则集，内存占用通常会上升至 80MB 到 150MB 左右。对于路由器或低配嵌入式设备，建议至少保留 128MB 以上可用内存，并通过开启 `geodata-mode: false` 或改用内存开销极小的 `.mrs` 二进制规则集来降低嵌入式设备的运行压力。"
+    },
+    {
+      "id": "install",
+      "title": "4. 安装与卸载",
+      "content": "在 Linux 服务器或软路由环境中独立部署 Mihomo 内核的标准流程非常清晰：首先从 GitHub Releases 下载对应架构的 `.gz` 压缩包，解压后重命名为 `mihomo` 并赋予可执行权限（`chmod +x mihomo`），将其移动到 `/usr/local/bin/` 目录；随后创建配置目录 `/etc/mihomo` 并将 `config.yaml` 放入其中。为了实现开机自启与崩溃自动拉起，推荐编写标准的 `/etc/systemd/system/mihomo.service` 单元文件，通过 `systemctl enable --now mihomo` 托管运行。如果需要开启 TUN 透明网卡模式，以普通用户运行时需确保 systemd 服务配置了 `CAP_NET_ADMIN` 和 `CAP_NET_BIND_SERVICE` 权限。卸载时只需停止并禁用 systemd 服务，删除服务文件、二进制文件 `/usr/local/bin/mihomo` 及配置目录 `/etc/mihomo` 即可彻底清理，不会在系统留下任何冗余残留。"
+    },
+    {
+      "id": "setup",
+      "title": "5. 初次配置",
+      "content": "独立运行 Mihomo 内核时，核心工作在于编写一份结构正确的 `config.yaml` 配置文件。最基础的配置必须包含端口监听（如 `mixed-port: 7890`）、运行模式（`mode: rule`）、外部控制接口（`external-controller: 127.0.0.1:9090` 与可选访问密钥 `secret`）、节点定义（`proxies` 或 `proxy-providers`）、策略组（`proxy-groups`）以及路由规则（`rules`）。由于纯手动维护长长一串 `proxies` 节点列表过于繁琐，实战中最推荐在 `config.yaml` 中使用 `proxy-providers` 字段直接填写机场订阅链接，让内核在启动时自动拉取并定时刷新节点列表，同时搭配 `health-check` 测速参数完成自动化节点健康度巡检。配置编写完成后，务必先在终端执行 `mihomo -t -d /etc/mihomo` 进行语法与规则合法性校验，看到 `configuration file test is successful` 提示后再正式启动服务。"
+    },
+    {
+      "id": "features",
+      "title": "6. 核心功能",
+      "content": "相比已停更的原版 Clash 内核，Clash.Meta/Mihomo 在协议支持、分流精度与性能优化上实现了全面跃升。在协议栈方面，它完整支持 VLESS（含 XTLS-Vision 与 Reality）、Hysteria / Hysteria2、TUIC v4/v5、WireGuard、SSH、Shadowsocks（含 2022 现代加密套件）、VMess 与 Trojan，几乎覆盖当前主流自建与商业机场协议。在流量识别与路由方面，内置强大的 `sniffer` 流量嗅探引擎，能够从 HTTP Host 或 TLS SNI 中还原真实域名以修复纯 IP 访问的分流误判；支持高性能的 `.mrs` 二进制规则集格式，加载数万条域名/IP 规则仅需毫秒级且内存极省；支持子规则（`SUB-RULE`）、按进程名/进程路径分流以及灵活的 `proxy-providers` 自动正则过滤。此外，其内置 DNS 模块支持 DoH、DoT、DoQ、HTTP3 以及 `fake-ip` 与 `redir-host` 双模式，并支持 `respect-rules` 让 DNS 上游解析也能按分流规则走代理，彻底消除 DNS 泄露。"
+    },
+    {
+      "id": "tutorial",
+      "title": "7. 完整使用教程",
+      "content": "以在 Ubuntu 或 Debian 上部署一套“自动拉取订阅 + Web 面板管理 + 局域网共享”的独立 Mihomo 节点为例，完整操作如下：首先创建 `/etc/mihomo/config.yaml`，在文件中启用 `allow-lan: true` 与 `mixed-port: 7890`，设置 `external-controller: 0.0.0.0:9090` 并配置高强度 `secret` 密码，同时指定 `external-ui: ui` 和 `external-ui-url`（指向官方托管的 Metacubexd 静态压缩包），这样内核启动时会自动下载漂亮的 Web 控制台。接着在 `proxy-providers` 段落定义机场订阅地址与 `interval: 3600` 自动更新周期，在 `proxy-groups` 中通过 `use:` 引用该提供者并结合 `filter:` 正则筛出稳定地区节点。启动服务后，局域网内任意设备的浏览器访问 `http://服务器IP:9090/ui`，输入配置的 `secret` 密钥即可进入可视化面板，实时查看流量图表、切换策略组节点、测试延迟并热重载配置文件。配合 Linux 内置的防火墙或开启配置中的 `tun` 段落，还能进一步将这台主机打造成全屋设备无感接入的透明网关。"
+    },
+    {
+      "id": "common-issues",
+      "title": "8. 常见问题",
+      "content": "很多用户从原版 Clash 迁移到 Mihomo 时，会遇到以前的老配置突然报错的问题。其中最常见的是原版配置的 `geoip.dat` 与新版 GeoSite/MRS 资源文件加载异常：如果服务器处于无外网直连环境，首次启动时内核尝试自动下载缺失的 GeoIP/GeoSite 数据库可能会超时阻塞，此时应提前手动下载数据库放入工作目录，或在配置中指定 `geodata-mode: true` 与可靠的国内镜像/代理加速地址。另一个高频疑问是“为什么在 Docker 或 Linux 上开启 `tun` 模式后宿主机无法上网”，这往往是因为系统未启用 IP 转发（`net.ipv4.ip_forward=1`），或者 `tun` 的 `auto-route` 接管流量后与本地已有路由策略、DNS 53 端口占用（如 `systemd-resolved`）产生了冲突，需要按需调整 `dns.listen` 端口或关闭占用服务。"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "9. 故障排查",
+      "content": "独立运行 Mihomo 内核出现问题时，第一步永远是检查完整运行日志：在 systemd 托管模式下，通过 `journalctl -u mihomo -n 100 --no-pager` 可以直观看到内核启动过程中的每一条告警或致命错误。如果日志提示 `rule-provider` 或 `proxy-provider` 拉取失败，说明配置首次拉取远端资源时处于无代理死锁或 DNS 解析失败状态，可先手动通过代理下载对应文件放入缓存目录。如果客户端能连上但打不开任何网页，建议在配置文件中将 `log-level` 临时调整为 `debug`，然后在控制台观察请求进入内核后的真实流向：确认请求是否成功进入 `dns` 模块解析出正确 IP、命中了哪一条 `rules` 规则、以及后端握手是否报 `TLS handshake timeout` 或认证错误，从而精准区分是本地路由问题还是远端节点本身已失效。"
+    },
+    {
+      "id": "security",
+      "title": "10. 安全注意事项",
+      "content": "在服务器或旁路由环境暴露 Mihomo 端口时，安全加固至关重要。第一，只要配置了 `external-controller: 0.0.0.0:9090` 以便跨设备打开 Web 管理面板，就必须同时设置足够复杂的 `secret` 密钥，切忌留空暴露在公网 IP 上，否则任何扫描到 9090 端口的攻击者都能直接控制您的代理节点、窃取订阅链接甚至篡改路由规则。第二，开启 `allow-lan: true` 时应配合防火墙（如 `ufw` 或 `iptables`）限制仅允许内网网段（如 `192.168.0.0/16`）访问 `7890` 与 `9090` 端口，严禁将无认证的代理端口直接暴露在公网，以免沦为全网恶意爬虫的免费跳板。第三，如需在代理节点间传递敏感流量，切勿为了图省事在节点配置里全局开启 `skip-cert-verify: true` 跳过 TLS 证书校验，否则将失去抵御中间人攻击的防线。"
+    },
+    {
+      "id": "compatibility",
+      "title": "11. 版本兼容性",
+      "content": "Mihomo 在设计上对旧版 Clash Premium 与原版 Clash 配置保持了极高的向后兼容性，绝大多数标准 YAML 规则和策略组无需修改即可直接加载运行。不过需要注意，原版 Clash 已停止维护多年，如今新出现的 Reality、Hysteria2、TUIC、AnyTLS（部分新分支特性）以及高性能的 `.mrs` 规则集格式均属于 Mihomo 的专属扩展能力，这些新配置无法在旧版内核中运行。同时，社区中各种图形客户端（如 Clash Verge Rev、OpenClash、Mihomo Party）内部集成的内核版本号各不相同，当您从网络上复制一份较新的配置模板时，如果遇到 `unknown field` 或不支持的规则类型报错，通常只需将客户端内嵌的 Mihomo 内核升级到最新的稳定发布版，或在配置中移除仅针对 Alpha 测试版引入的实验性字段即可恢复兼容。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Clash.Meta 和现在常说的 Mihomo 到底是不是同一个软件，为什么要改名？",
+      "answer": "是的，Mihomo 就是原 Clash.Meta 项目的正式新名称。2023 年底原版 Clash 核心库以及知名客户端相继归档停更后，Clash.Meta 开源维护团队（MetaCubeX）为了避免商标与历史名称带来的潜在风险，决定将内核项目正式更名为 Mihomo，同时保持代码库、架构演进和社区维护的完全连续性。因此您现在在 Clash Verge Rev、OpenClash、Mihomo Party 或 GitHub 仓库上看到的 Mihomo 内核，其实就是 Clash.Meta 的最新迭代版本，原本针对 Clash.Meta 编写的 YAML 配置文件、规则集与策略组语法都可以无缝沿用，完全无需担心生态断裂或迁移成本。后续如需升级内核，直接关注官方新名称发布的版本即可，所有历史规则文档与社区教程均可直接参考使用。"
+    },
+    {
+      "question": "Mihomo 和 Clash Verge Rev 是什么关系，普通用户应该直接下载哪个？",
+      "answer": "简单来说，Mihomo 是“发动机（代理内核）”，而 Clash Verge Rev 是“整车外壳（图形界面客户端）”。Mihomo 本身没有桌面窗口、托盘图标和点击切换按钮，它只负责在后台执行网络数据包转发、规则匹配、DNS 解析和协议加解密；Clash Verge Rev 则内置了 Mihomo 内核，并在此基础上提供了订阅管理、延迟测速、JavaScript 脚本覆写、流量监控和系统代理开关等完整的图形界面功能。对于绝大多数 Windows 和 macOS 桌面用户，直接安装 Clash Verge Rev 即可；只有需要在无图形界面的 Linux 服务器、Docker 容器或旁路由上部署服务时，才需要单独下载并配置 Mihomo 内核，并配合纯静态网页控制面板进行远程可视化管理、日志查看与节点切换。"
+    },
+    {
+      "question": "配置文件里的 `.mrs` 规则集相比传统的 `.yaml` 或 `.list` 规则集有什么优势？",
+      "answer": "`.mrs`（Mihomo Rule Set）是 Mihomo 内核专为大规模分流规则设计的二进制压缩格式。传统的文本格式规则集（如几万行的 `.yaml` 或 `.list` 文件）每次启动时都需要由内核逐行解析文本并构建内存前缀树，在内存有限的路由器或低配嵌入式设备上不仅耗时较长，还容易触发内存溢出导致进程重启；而 `.mrs` 文件在编译发布阶段就已经完成了结构化压缩与索引优化，内核加载时直接内存映射读取，解析速度提升数倍且内存占用大幅降低。目前主流开源规则仓库（如 MetaCubeX/meta-rules-dat）均已同步提供 `.mrs` 格式，非常建议在新配置中优先采用以提升启动速度与路由匹配效率。"
+    },
+    {
+      "question": "在 Linux 服务器上运行 Mihomo 时，如何实现开机自动启动且不占用当前终端窗口？",
+      "answer": "在现代 Linux 发行版（Ubuntu、Debian、CentOS 等）中，最规范的做法是使用系统自带的 `systemd` 将 Mihomo 注册为标准的后台守护服务，而不是使用 `nohup`、`tmux` 或 `screen` 临时挂在终端后台。您只需在 `/etc/systemd/system/mihomo.service` 文件中定义好执行路径 `ExecStart=/usr/local/bin/mihomo -d /etc/mihomo`、工作目录、运行权限能力（若开启 TUN 模式需配置网络管理权限）以及崩溃自动重启策略 `Restart=on-failure`，随后在终端依次执行 `systemctl daemon-reload` 和 `systemctl enable --now mihomo`。这样不仅能在服务器重启后自动拉起代理服务，还能随时通过 `systemctl status mihomo` 和 `journalctl -u mihomo` 优雅地查看运行状态与实时日志，彻底告别终端关闭导致进程退出的困扰。此外在配置好服务后，还可以通过重启指令或重新加载信号在不中断现有连接的前提下平滑更新配置。"
+    },
+    {
+      "question": "为什么 Mihomo 的配置文件里经常需要配置 `fake-ip-filter`，不配置会有什么后果？",
+      "answer": "当 Mihomo 的 DNS 模块工作在高性能的 `fake-ip` 模式时，内核不会立即向远端查询真实 IP，而是先瞬间返回一个 `198.18.0.0/16` 网段的虚假 IP 给应用程序，待应用程序实际发起连接时再由内核还原域名并分流。虽然这能极大提升网页响应速度并避免 DNS 污染，但某些特殊应用（例如企业内网系统、局域网设备发现、游戏反作弊校验或部分系统时间同步服务）依赖获取真实的局域网或直连 IP，如果它们拿到了虚假 IP 就会导致连接失败。通过将这类域名填入 `fake-ip-filter` 白名单，内核就会跳过虚假 IP 分配直接返回真实解析结果，从而兼顾极速响应与各类特殊软件的兼容性。"
+    }
+  ]
+}

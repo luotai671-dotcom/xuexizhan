@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/siteData';
+---
+
+<BaseLayout
+  title="关于本站与信息核实准则"
+  description="了解机场学习站（jichangxxz.homes）的建站定位、23家机场排位规则、资料核实准则与商业推广透明声明。"
+>
+  <article class="brand-card p-6 article-prose">
+    <h1 class="text-2xl font-extrabold m-0 mb-3" style="color: var(--color-text-main);">
+      关于机场学习站（{SITE_INFO.domain}）
+    </h1>
+    <p>
+      <strong>机场学习站</strong>是一个专注于跨境网络技术科普、机场基础资料整理、AI 效率工具导航与全平台客户端教程的原创技术知识站点。
+    </p>
+
+    <h2 id="standards" class="scroll-mt-20">一、评测标准与“不虚构”原则</h2>
+    <ul>
+      <li><strong>保留原始申报资料</strong>：本站完整保留 23 家服务商公开登记的原始起步价格、优惠码、邀请参数及协议信息。</li>
+      <li><strong>严禁编造实测结果</strong>：对于尚未完成实测核验的条目（例如“边缘节点”的线路类型），均明确标注“待核实”，绝不将其包装成真实测速数据或虚构节点数量。</li>
+      <li><strong>不虚构搜索热度</strong>：全站热门搜索中心仅按主题分类展示真实文章与品牌档案，不伪造虚假搜索量或实时热度指数。</li>
+    </ul>
+
+    <h2>二、固定排位规则说明</h2>
+    <p>
+      为避免榜单受短期主观波动影响，本站将 23 家服务商排位在建站时锁定并保持长期一致：
+      第 1 名固定为闪电鼠，第 2 名固定为大佬云，第 3–6 名（榴莲云、环球梯、神行加速、云界线）于建站初始化时完成排序并锁定，第 7 名固定为极连云，第 8–23 名同样完成初始化排序并保持固定。
+    </p>
+
+    <h2 id="affiliate" class="scroll-mt-20">三、商业推广声明与安全跳转机制</h2>
+    <p>
+      本站部分“前往官网”外部入口含有商业推广/邀请返佣关系，均已明确标注商业推广属性，并统一使用 <code>rel="nofollow sponsored noopener noreferrer"</code>。所有跳转均经过 <code>/go/品牌标识/</code> 白名单 302 路由校验，禁止接受任何未登记的外部 URL 作为跳转参数。
+    </p>
+  </article>
+</BaseLayout>

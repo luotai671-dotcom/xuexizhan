@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRankedAirports, SITE_INFO } from '../../lib/siteData';
+
+const airports = getRankedAirports();
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '23家机场独立品牌测评目录',
+  numberOfItems: airports.length,
+  itemListElement: airports.map((a, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: `${a.name} 独立测评与资料档案`,
+    url: `${SITE_INFO.domain}${a.reviewPath}`,
+  })),
+};
+---
+
+<BaseLayout
+  title="23家机场独立品牌测评中心"
+  description="汇总机场学习站收录的23家机场独立品牌测评档案，包含价格信息、线路说明、VLESS协议兼容、优惠码与常见问题。"
+  jsonLd={itemListSchema}
+>
+  <div class="space-y-6">
+    <section class="brand-card p-6">
+      <h1 class="text-2xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+        机场品牌独立测评中心（23家全收录）
+      </h1>
+      <p class="text-sm text-slate-600 m-0 leading-relaxed">
+        每家机场均设有独立 URL（<code>/airport/品牌标识/</code>）与超过 2000 中文字符的独立参数解析与使用场景评估，拒绝模板复制与虚构测速。
+      </p>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {airports.map((a) => (
+        <article class="brand-card brand-card-interactive p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-50 text-teal-800">Rank #{a.rank}</span>
+              <span class="text-xs font-bold text-slate-700">{a.startingPrice}</span>
+            </div>
+            <h2 class="text-lg font-bold m-0 mb-1.5">
+              <a href={a.reviewPath} class="text-slate-900 hover:text-teal-700 no-underline">
+                {a.name} 独立测评与资料档案
+              </a>
+            </h2>
+            <p class="text-xs text-slate-600 leading-relaxed m-0 mb-3">{a.summary}</p>
+            <div class="flex flex-wrap gap-1.5 text-[11px] mb-4">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">线路：{a.lineType}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">协议：{a.protocol}</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800">优惠码：{a.coupon}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-3 border-t" style="border-color: var(--color-border);">
+            <a href={a.reviewPath} class="brand-btn-secondary flex-1 text-center py-2 text-xs no-underline">
+              阅读完整测评
+            </a>
+            <a
+              href={a.goPath}
+              rel="nofollow sponsored noopener noreferrer"
+              target="_blank"
+              class="brand-btn-primary flex-1 text-center py-2 text-xs no-underline"
+            >
+              前往官网(推广)
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

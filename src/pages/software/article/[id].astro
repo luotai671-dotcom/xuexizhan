@@ -1,0 +1,157 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqSection from '../../../components/FaqSection.astro';
+import TopicClusterLinks from '../../../components/TopicClusterLinks.astro';
+import FlashMouseRecommendation from '../../../components/FlashMouseRecommendation.astro';
+import { resolveSoftwareCluster } from '../../../lib/topicClusters';
+import { SITE_INFO } from '../../../lib/siteData';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('softwareArticles');
+  return articles.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const allSw = await getCollection('softwareArticles');
+const sameColumn = allSw.filter(
+  (a) => a.id !== entry.id && a.data.columnSlug === entry.data.columnSlug
+);
+const sameOs = allSw.filter(
+  (a) =>
+    a.id !== entry.id &&
+    a.data.columnSlug !== entry.data.columnSlug &&
+    a.data.os === entry.data.os
+);
+const fallbackSw = allSw.filter(
+  (a) => a.id !== entry.id && !sameColumn.includes(a) && !sameOs.includes(a)
+);
+const related = [...sameColumn, ...sameOs, ...fallbackSw].slice(0, 4);
+const cluster = resolveSoftwareCluster(entry.id, entry.data.columnSlug, entry.data.os);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_INFO.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '软件教程', item: `${SITE_INFO.domain}/software/` },
+    { '@type': 'ListItem', position: 3, name: entry.data.title, item: `${SITE_INFO.domain}/software/article/${entry.id}/` },
+  ],
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: entry.data.title,
+  description: entry.data.description,
+  dateModified: entry.data.updatedAt,
+  inLanguage: 'zh-CN',
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_INFO.name,
+    url: SITE_INFO.domain,
+  },
+};
+const faqSchema =
+  entry.data.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: entry.data.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : null;
+
+const schemas = faqSchema ? [breadcrumbSchema, articleSchema, faqSchema] : [breadcrumbSchema, articleSchema];
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description} jsonLd={schemas}>
+  <article class="brand-card p-6 md:p-8">
+    <nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-4 flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-teal-700 no-underline text-slate-600">首页</a>
+      <span>/</span>
+      <a href="/software/" class="hover:text-teal-700 no-underline text-slate-600">软件教程</a>
+      <span>/</span>
+      <a href={`/software/${entry.data.columnSlug.replace(/^os-/, '')}/`} class="hover:text-teal-700 no-underline text-slate-600">
+        {entry.data.columnSlug.replace(/^os-/, '').toUpperCase()}
+      </a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">{entry.data.title}</span>
+    </nav>
+
+    <header class="mb-6 pb-5 border-b" style="border-color: var(--color-border);">
+      <div class="flex flex-wrap items-center gap-2 mb-2.5 text-xs">
+        <span class="px-2.5 py-0.5 rounded-full font-semibold bg-teal-50 text-teal-800">
+          {entry.data.topic}
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+          平台：{entry.data.os}
+        </span>
+        <span class="text-slate-500">最后核实：{entry.data.updatedAt}</span>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-extrabold m-0 mb-3 leading-snug" style="color: var(--color-text-main);">
+        {entry.data.title}
+      </h1>
+      <p class="text-sm text-slate-600 m-0 leading-relaxed">{entry.data.description}</p>
+    </header>
+
+    <div class="article-prose">
+      <Content />
+    </div>
+
+    {cluster.isProxyRelevant && (
+      <FlashMouseRecommendation pitch={cluster.pitch} position="end-article" articleSlug={entry.id} />
+    )}
+
+    <TopicClusterLinks
+      pillar={cluster.pillar}
+      extraTopicLink={{ name: '全平台软件中心', url: '/software/' }}
+      relatedArticles={related.map((r) => ({
+        title: r.data.title,
+        url: `/software/article/${r.id}/`,
+        meta: `${r.data.os} · ${r.data.topic}`,
+      }))}
+    />
+
+    {entry.data.faqs.length > 0 && (
+      <div class="mt-8">
+        <FaqSection faqs={entry.data.faqs} />
+      </div>
+    )}
+
+    <footer class="mt-8 pt-5 border-t" style="border-color: var(--color-border);">
+      <div class="text-xs text-slate-500 mb-4">
+        官方参考来源：<a href={entry.data.officialSource} target="_blank" rel="noopener noreferrer" class="text-teal-700">{entry.data.officialSource}</a>
+      </div>
+
+      {related.length > 0 && (
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 mb-3">同专栏教程</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {related.map((r) => (
+              <a
+                href={`/software/article/${r.id}/`}
+                class="p-3 rounded-xl border bg-slate-50 hover:bg-teal-50 no-underline block"
+                style="border-color: var(--color-border);"
+              >
+                <div class="text-sm font-semibold text-slate-900 mb-1">{r.data.title}</div>
+                <div class="text-xs text-slate-500 line-clamp-1">{r.data.description}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </footer>
+  </article>
+</BaseLayout>

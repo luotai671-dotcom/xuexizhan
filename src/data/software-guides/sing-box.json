@@ -1,0 +1,84 @@
+{
+  "slug": "sing-box",
+  "name": "sing-box",
+  "updatedAt": "2026-12-13",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "1. 软件介绍及适用场景",
+      "content": "sing-box 是由 SagerNet 团队主导开发的下一代通用代理平台（The universal proxy platform），完全使用 Go 语言编写并采用现代化的架构设计。与传统只专注于单一客户端或特定协议栈的工具不同，sing-box 从诞生之初就定位于统一、模块化且极高执行效率的网络核心：它既可以作为功能完备的服务器端接收多种加密协议流量，也可以作为客户端运行在桌面电脑、路由器与移动设备上，实现精细化的 DNS 解析与透明路由转发。官方不仅提供开源的命令行核心程序，还为 Apple 生态（iOS、iPadOS、macOS、tvOS）和 Android 平台打造了原生的官方图形客户端（分别简称为 SFI、SFM 与 SFA）。对于厌倦了在多个碎片化代理内核之间反复切换、希望用一套统一 JSON 配置规范同时覆盖手机端、电脑端与 Linux 网关的进阶用户和自建节点运维者，sing-box 是当前极具前瞻性的选择。"
+    },
+    {
+      "id": "download",
+      "title": "2. 官方下载渠道",
+      "content": "sing-box 的全部源代码、编译二进制包以及官方图形客户端均通过 GitHub 仓库（https://github.com/SagerNet/sing-box/releases）公开发布，完整详尽的配置参数参考手册托管在官方网站（https://sing-box.sagernet.org/）。Linux、Windows 与 macOS 命令行用户可以在 Releases 页面直接下载对应硬件平台（如 `linux-amd64`、`linux-arm64`、`windows-amd64`）的压缩包。针对主流 Linux 发行版，官方还提供了标准的 `.deb`、`.rpm` 安装包以及一键安装脚本仓库。移动端与苹果桌面端用户获取官方图形界面客户端非常方便：Android 用户可直接在 GitHub Releases 下载官方 APK 或通过 Google Play 获取 `sing-box for Android`；iOS 与 macOS 用户则需使用非中国大陆区 Apple ID 在 App Store 直接搜索安装官方正版 `sing-box` 应用。"
+    },
+    {
+      "id": "requirements",
+      "title": "3. 系统要求",
+      "content": "sing-box 内核以极致的内存控制和低 CPU 占用著称，非常适合资源受限的嵌入式路由器以及对后台续航敏感的移动设备。在桌面与服务器领域，支持 Linux（内核 4.9 及以上以获得良好的 TUN 与自动路由支持，若使用 TProxy 则需标准 Netfilter 模块）、Windows 10/11（64 位及 ARM64）以及 macOS 13 及以上系统。官方图形客户端方面，iOS/iPadOS 版本要求 iOS 15.0 或更高系统，macOS 独立客户端支持 Apple Silicon 与 Intel 机型，Android 版本要求 Android 5.0 及以上。在纯核心运行状态下，sing-box 常驻内存往往仅在 15MB 到 30MB 左右；即便加载大型 `.srs` 二进制规则集并在后台持续处理高并发代理连接，其内存峰值依然显著低于传统加载庞大文本规则的同类工具。"
+    },
+    {
+      "id": "install",
+      "title": "4. 安装与卸载",
+      "content": "在 Debian 或 Ubuntu 系统中，最规范的安装方式是下载官方提供的 `.deb` 安装包并执行 `sudo dpkg -i sing-box_*.deb`，安装器会自动将二进制程序部署至 `/usr/bin/sing-box`、创建默认配置目录 `/etc/sing-box/` 并注册标准的 `systemd` 系统服务。对于习惯使用包管理器的 macOS 用户，可通过 `brew install sing-box` 安装核心程序（或直接通过 App Store 安装带界面的 SFM）；Windows 用户既可通过 `winget` 或直接解压 `sing-box.exe` 运行，也可以配合第三方 GUI 前端（如 Nekoray/Nekobox 或 Clash Nyanpasu 兼容层）调用。卸载同样干净彻底：通过包管理器安装的用户执行 `sudo apt purge sing-box` 或 `brew uninstall sing-box` 即可移除程序与服务单元；手动解压的便携版只需停止进程后直接删除可执行文件与所在配置目录，不会修改系统底层注册表。"
+    },
+    {
+      "id": "setup",
+      "title": "5. 初次配置",
+      "content": "与 Clash 系列采用 YAML 格式不同，sing-box 的核心配置文件采用结构严谨的 **JSON** 格式（通常命名为 `config.json`）。一份可运行的标准客户端配置通常由五个核心顶层对象组成：`log`（日志级别与输出控制）、`dns`（上游 DNS 服务器列表与域名分流规则）、`inbounds`（入站监听，例如本地混合代理端口 `mixed` 或系统级虚拟网卡 `tun`）、`outbounds`（出站节点定义，涵盖实际代理服务器以及内置的 `direct` 直连与 `block` 阻断出口）以及 `route`（路由引擎，决定流量命中规则后分发给哪个出站标签）。新手首次编写 JSON 配置时，极易因为多写一个末尾逗号或括号不匹配导致解析失败，因此在启动服务前务必先运行官方内置的校验命令 `sing-box check -c config.json`，确认没有任何语法报错和弃用字段警告后再正式运行 `sing-box run -c config.json`。"
+    },
+    {
+      "id": "features",
+      "title": "6. 核心功能",
+      "content": "sing-box 的核心竞争力体现在“协议全栈统一、原生规则集高效、路由控制极细”三大特性。在传输协议方面，它原生支持 VLESS（含 Reality 与 Vision 流控）、VMess、Trojan、Shadowsocks（含 2022 现代加密）、Hysteria / Hysteria2、TUIC、ShadowTLS v3、WireGuard、SSH 以及 Naive 等几乎所有主流协议，且支持将任意协议组合为链式代理（`detour` 嵌套转发）。在流量分流上，它彻底淘汰了笨重的旧式纯文本列表，全面推广官方设计的 `.srs`（sing-box rule-set）二进制规则集格式，支持从本地路径或远程 HTTPS 链接按周期自动拉取更新，匹配性能极高。此外，sing-box 拥有业界领先的 `tun` 虚拟网卡实现，支持跨平台的 `auto_route` 自动接管路由表、自动检测默认出口网卡（`auto_detect_interface`）、内置基于协议嗅探的 `sniff` 动作以及与 Clash API 兼容的实时连接监控接口，可直接对接 Yacd 或 Metacubexd 等 Web 面板。"
+    },
+    {
+      "id": "tutorial",
+      "title": "7. 完整使用教程",
+      "content": "在日常实战中，最常见的使用场景有两种：一是在 iOS、Android 或 macOS 上使用官方原生客户端（SFI/SFA/SFM），二是在 Linux 软路由或电脑上部署纯命令行核心。对于移动端和 macOS 官方客户端用户，最省心的做法是获取服务商提供的原生 sing-box 订阅链接（或通过正规开源转换工具将节点转为标准 JSON），在客户端的 Profiles 页面选择“Create New -> Remote”填入链接并开启自动更新，随后打开主界面开关即可。此时系统会自动拉起原生的 NetworkExtension 或 VpnService 隧道，在状态栏右上角呈现极低的电量消耗。对于需要自己动手编写 `config.json` 的进阶用户，推荐在 `route.rule_set` 中直接引用官方社区维护的 `.srs` 二进制规则集（例如 `geosite-cn` 与 `geoip-cn`），并在 `route.rules` 中配置先通过 `action: sniff` 嗅探流量真实域名、再按域名匹配规则将国内流量交给 `direct`、广告规则交给 `reject`（即新版 `action: reject`）、海外流量交给 `proxy` 或 `urltest` 自动测速组，最后在 `dns` 段落中将国内域名分配给阿里或腾讯 DoH、海外域名分配给代理通道解析，即可构建出一套零污染、低延迟且跨平台通用的理想路由架构。"
+    },
+    {
+      "id": "common-issues",
+      "title": "8. 常见问题",
+      "content": "从其他代理工具迁移到 sing-box 的用户，最常遇到的困惑在于配置语法的严格性与版本差异。例如，很多人在网上搜索到两年前的旧教程配置，直接套用后启动却报出大量错误，这往往是因为 sing-box 迭代节奏较快，早期版本的内置 `geosite`/`geoip` 文件写法已在 1.8.0 及之后的版本中被更高效的 `rule_set`（`.srs`）取代，而旧版的 `outbound: block` 与 `inbound` 嗅探开关也在 1.11.0 之后统一演进为更清晰的路由动作（`route.rules` 中的 `action: sniff` 与 `action: reject`）。另一个常见问题是“为什么开启了 TUN 模式却打不开国内网页或一直转圈”，这通常是因为 `dns` 配置中未正确隔离国内外解析，或者在开启 `auto_detect_interface` 时，负责直连的 DNS 服务器没有指定 `detour: direct` 出口，导致连发往国内 DNS 的查询数据包也被错误地塞进了代理隧道中形成死循环。"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "9. 故障排查",
+      "content": "排查 sing-box 运行故障时，官方自带的命令行诊断工具与结构化日志是最可靠的帮手。第一步永远是运行 `sing-box check -c /etc/sing-box/config.json`，如果存在字段废弃警告或 JSON 语法错误会直接精确指出。第二步是在配置中将 `log.level` 临时设为 `debug` 并重启服务，随后在日志流中观察每一条新建连接的完整生命周期：看它是否成功完成了 `sniff` 协议嗅探、命中了 `route` 中的哪一条规则、最终被分发给了哪个 `outbound` 节点。如果出现“域名能解析但 TLS 握手失败”，重点检查节点配置中的 `tls.server_name`（SNI）和 `reality` 公钥参数是否与服务端完全一致，以及系统本地时间误差是否超过了 60 秒（时间偏差过大会直接导致 Reality 和 TLS 校验失败）。如果在 Linux 上开启 `tun` 后依然无法代理局域网转发流量，则需检查系统内核是否开启了 `net.ipv4.ip_forward=1` 以及防火墙是否放行了虚拟网卡接口流量。"
+    },
+    {
+      "id": "security",
+      "title": "10. 安全注意事项",
+      "content": "部署和日常使用 sing-box 时有几项核心安全准则不容忽视。首先，由于 sing-box 支持通过 `experimental.clash_api` 暴露与 Clash 兼容的本地管理接口，一旦在服务器或局域网主机上将 `external_controller` 绑定到 `0.0.0.0`，就务必同时配置高强度的 `secret` 访问密钥并配合防火墙限制来源 IP，切勿让管理端口裸奔在公网。其次，在编写客户端配置或使用在线订阅转换工具生成 JSON 时，尽量选择开源自建的转换后端或本地转换，避免将包含真实节点密码、UUID 或私钥的订阅链接直接提交给来路不明的第三方公共转换网站。最后，在服务端或客户端配置 TLS 参数时，应保持 `insecure: false`（默认值），严格校验证书合法性，并妥善保管用于 Reality 协议的私钥与 `short_id` 凭证，切勿在公开博客或 GitHub 仓库中误传包含真实凭证的 `config.json`。"
+    },
+    {
+      "id": "compatibility",
+      "title": "11. 版本兼容性",
+      "content": "sing-box 的开发团队非常注重架构演进与代码整洁度，因此它的版本兼容性策略比传统保守软件更为激进：官方会在新版本中引入更合理的配置结构，同时在几个大版本周期内保留旧字段的弃用提示（Deprecation Warning），并在后续主版本更新中正式移除已废弃字段。这意味着不同大版本的 sing-box（例如 1.8.x、1.10.x 与 1.11.x+）之间，某些配置写法（如早期直接引用 `geoip.db`、以及旧版 `dns` 中的 `fakeip` 独立段落位置与 `inbound` 中的 `sniff` 开关）存在破坏性变更。当您在路由器、手机端或第三方客户端中导入一份配置模板时，务必先确认目标客户端内置的 sing-box 内核版本，尽量遵循当前官方最新稳定版文档的推荐写法，或者通过 `sing-box check` 提前清理掉所有弃用警告，以确保未来平滑升级不中断。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "sing-box 和 Clash.Meta (Mihomo) 相比有什么特点，普通用户该怎么选？",
+      "answer": "两者都是目前最优秀的现代开源代理内核，但定位与侧重点略有不同。Clash.Meta（Mihomo）延续了 Clash 生态的 YAML 配置体系，策略组切换逻辑丰富，桌面端有 Clash Verge Rev 等成熟中文客户端加持，适合习惯传统机场订阅、喜欢在界面上频繁测速切节点的桌面用户；而 sing-box 采用统一的 JSON 结构，架构更精简、内存占用更低，且拥有官方亲自维护的原生 iOS、macOS 与 Android 图形客户端，对苹果生态与嵌入式软路由尤为友好。如果您以 Windows 桌面为主且机场直接提供 Clash 订阅，选 Mihomo 最省心；如果您重度使用苹果全家桶、追求极致低内存或喜欢一套原生方案通吃全平台，sing-box 会非常惊艳且稳定。"
+    },
+    {
+      "question": "为什么我把网上找来的旧版 sing-box `config.json` 导入最新版客户端，直接报错无法启动？",
+      "answer": "这是 sing-box 生态中最常见的问题，核心原因在于 sing-box 版本迭代过程中对部分早期不合理的设计进行了结构性重构。例如在 1.8 版本之后逐步废弃了内置大体积的 `geoip` 和 `geosite` 数据库直接引用，全面转向轻量级的 `rule_set`（`.srs`）规则集；而在 1.11 及后续版本中，原本写在 `inbound` 里的 `sniff` 嗅探参数以及 `block` 出站被统一迁移为 `route.rules` 里的规则动作（`action: sniff` 与 `action: reject`）。旧教程里的字段在新内核中可能已被标记为彻底移除。解决的办法是根据当前客户端提示的错误字段，对照 sing-box 官方最新文档的迁移指南微调 JSON 结构，并善用 `sing-box check` 命令校验配置合法性，确认无任何废弃字段警告后再正式启动服务。"
+    },
+    {
+      "question": "在 iOS 或 Android 上使用官方 sing-box 客户端时，如何解决无法直接导入机场通用订阅链接的问题？",
+      "answer": "官方的 SFI（iOS）与 SFA（Android）客户端严格只识别符合 sing-box 规范的 JSON 配置文件，而不像部分第三方综合客户端那样内置了针对 Base64 或 Clash YAML 的自动解析器。如果您的机场服务商在后台还没有直接提供“sing-box 专用订阅链接”，您可以有两种合规且安全的解决途径：第一是联系或查看机场面板是否支持通过参数（如 `&flag=sing-box`）下发原生配置；第二是在自己信任的服务器或本地电脑上运行开源的订阅转换工具（如 subconverter 兼容分支或 sing-box 专用模板转换脚本），将节点列表实时转换为标准 JSON 订阅后再导入手机端，切忌随意使用来源不明的公共在线转换站以免泄露节点密钥。"
+    },
+    {
+      "question": "sing-box 配置文件里的 `.srs` 规则集文件是什么，和以前的规则写法相比好在哪里？",
+      "answer": "`.srs`（sing-box rule-set）是 sing-box 官方专门设计的二进制格式规则集文件。在早期版本中，内核每次启动都必须完整加载几十兆的 `geosite.db` 和 `geoip.db` 数据库，这不仅拖慢了启动速度，还会让内存只有几十兆的路由器或移动端网络扩展进程因为内存超出系统限制（例如 iOS 对 NetworkExtension 严格限制在 50MB 内存上限内）而频繁崩溃闪退。改用 `.srs` 后，您只需按需加载特定分类（如 `geosite-cn.srs`、`geosite-openai.srs`）的二进制切片，体积通常只有几十 KB 到几百 KB，既保证了秒级热更新，又彻底解决了移动端隧道因内存超限被系统强杀的顽疾，是当前官方最推荐且最省硬件与系统内存资源的标准规则集加载方式，适合长期稳定运行。"
+    },
+    {
+      "question": "开启 sing-box 的 TUN 模式后，发现局域网里的其他设备（如 NAS 或路由器后台）访问不了了怎么办？",
+      "answer": "当启用 `tun` 入站并开启 `auto_route: true` 时，sing-box 会接管操作系统的大部分路由表流量。如果此时您的 `route.rules` 中没有明确放行私有局域网 IP 段，内网数据包就会被误送进代理隧道或被丢弃。标准的处理方式是在 `route.rules` 列表中靠前的位置添加一条内置属性规则：`{\"ip_is_private\": true, \"outbound\": \"direct\"}`（新版亦可用 `action: route` 配合 `outbound: direct`），确保所有发往 `192.168.x.x`、`10.x.x.x` 等局域网保留地址的流量全部直接走本地网卡直连；同时建议在 `tun` 配置中保持 `auto_route` 配合 `route_exclude_address` 按需排除特定内网网段，并确认本地防火墙未拦截虚拟网卡接口转发，即可恢复正常的局域网设备互访、文件共享与内网管理后台服务安全顺畅的日常访问使用体验。"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "slug": "docker-desktop",
+  "name": "Docker Desktop",
+  "updatedAt": "2026-12-13",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "1. 软件介绍及适用场景",
+      "content": "Docker Desktop 是 Docker 官方推出的桌面端容器化开发与管理套件，将 Docker Engine、Docker CLI 客户端、Docker Compose、Docker Buildx、Kubernetes 单节点本地集群以及图形化管理界面整合在一个安装包中。它的核心价值在于消除开发、测试与生产环境之间的差异，让开发者在 Windows、macOS 或 Linux 桌面上获得与服务器一致的容器运行体验。\n\n在日常开发与学习中，Docker Desktop 适用于以下典型场景：第一，快速搭建多语言或数据库隔离环境，例如一条命令启动 PostgreSQL、Redis、MySQL 或特定版本的 Node.js、Python 服务，避免在宿主机直接安装大量依赖造成系统污染；第二，借助 Docker Compose 编排前后端联调栈，通过声明式的 `compose.yaml` 文件一键拉起多个关联容器与自定义网络；第三，构建与测试跨架构镜像（如在 Apple Silicon Mac 上通过 Buildx 构建 `linux/amd64` 镜像用于云端部署）；第四，在本地启用单节点 Kubernetes 集群验证 YAML 清单与 Helm Chart。需要注意的是，Docker Desktop 仅面向桌面操作系统，不提供 iOS、Android 或 iPadOS 移动端客户端。"
+    },
+    {
+      "id": "download",
+      "title": "2. 官方下载渠道",
+      "content": "获取 Docker Desktop 务必认准 Docker 官方网站与官方文档页面，避免从第三方软件下载站获取被篡改或捆绑广告的安装包。官方产品主页为 `https://www.docker.com/products/docker-desktop/`，各平台详细安装指引与校验信息均可在 `https://docs.docker.com/desktop/` 查阅。\n\n按操作系统区分，官方下载渠道如下：Windows 用户可在官网下载 `Docker Desktop Installer.exe`（区分 x86_64 与 ARM64 架构），也可在 Windows 终端通过官方包管理器命令 `winget install Docker.DockerDesktop` 获取；macOS 用户在下载页需严格区分芯片架构，分别对应 Apple Silicon（M 系列芯片）版 `Docker.dmg` 与 Intel 芯片版 `Docker.dmg`，也可使用 Homebrew 执行 `brew install --cask docker` 安装；Linux 用户可在官方文档下载面向 Ubuntu/Debian 的 `.deb` 安装包、面向 Fedora/RHEL 的 `.rpm` 安装包，或参考 Arch Linux 社区打包方案。此外，Docker Desktop 安装后自带内置更新检查器，可通过主界面右上角的通知图标直接下载增量更新。"
+    },
+    {
+      "id": "requirements",
+      "title": "3. 系统要求",
+      "content": "由于 Docker Desktop 在 Windows 与 macOS 上需要借助轻量级虚拟机运行 Linux 内核来承载容器，因此对硬件虚拟化与内存有一定门槛。在 Windows 平台上，要求使用 Windows 10 64 位（22H2 及以上版本的家庭版、专业版、企业版或教育版）或 Windows 11 64 位系统；处理器需为支持二级地址转换（SLAT）的 64 位 CPU，且必须在主板 BIOS/UEFI 中开启硬件虚拟化（Intel VT-x 或 AMD-V）；内存至少 4GB（推荐 8GB 及以上），并需启用 WSL 2（适用于 Linux 的 Windows 子系统）或 Hyper-V 后端。\n\n在 macOS 平台上，Docker 官方通常支持当前最新及前两个主要版本的 macOS（例如 macOS Sonoma 14、Sequoia 15 等），支持 Apple Silicon 与 Intel 处理器，内存至少 4GB。若在 Apple Silicon Mac 上运行仅提供 `linux/amd64` 镜像的容器，建议提前安装 Rosetta 2 以启用高速二进制转译。在 Linux 平台上，要求 64 位内核并开启 KVM 虚拟化支持、QEMU 5.2 及以上版本、systemd 初始化系统、至少 4GB 内存，以及 GNOME、KDE 或 MATE 等主流桌面环境。移动端平台完全不支持运行容器守护进程。"
+    },
+    {
+      "id": "install",
+      "title": "4. 安装与卸载",
+      "content": "Windows 平台安装前，建议先以管理员身份打开 PowerShell，运行 `wsl --install` 或 `wsl --update` 确保 WSL 2 内核处于最新状态。随后双击运行 `Docker Desktop Installer.exe`，在安装向导中保留勾选“Use WSL 2 instead of Hyper-V”（推荐），等待解压与服务注册完成后按提示注销或重启电脑。macOS 平台双击 `Docker.dmg`，将鲸鱼图标拖拽至 Applications 文件夹，首次从“启动台”或“应用程序”打开时输入系统管理员密码授权创建特权网络与符号链接即可。Linux（以 Ubuntu 为例）下载 `.deb` 包后，先执行 `sudo apt-get update`，再运行 `sudo apt-get install ./docker-desktop-amd64.deb` 自动补齐依赖。\n\n彻底卸载时请先退出 Docker Desktop 进程。Windows 用户可在“设置 -> 应用 -> 安装的应用”中卸载 Docker Desktop，随后手动清理残留数据目录（如 `%LOCALAPPDATA%\\Docker` 与 `%APPDATA%\\Docker`），并可在终端用 `wsl --unregister docker-desktop` 释放虚拟磁盘；macOS 用户可在 Docker Desktop 界面点击顶部“Troubleshoot（故障排查）-> Uninstall”，或直接将应用程序拖入废纸篓并清理 `~/Library/Group Containers/group.com.docker`；Linux 用户则使用 `sudo apt remove docker-desktop`（或 `dnf remove`）并删除 `~/.docker/desktop` 目录。"
+    },
+    {
+      "id": "setup",
+      "title": "5. 初次配置",
+      "content": "首次启动 Docker Desktop 并接受服务条款后，建议第一时间完成四项基础配置以提升后续使用体验。第一，检查后端引擎与资源限制：在“Settings -> General”中确认 Windows 已勾选“Use the WSL 2 based engine”，macOS 建议在“Use Virtualization framework”与“VirtioFS”选项中开启现代虚拟化与高速文件共享；在“Settings -> Resources -> Advanced”中合理分配 CPU 核心数、内存上限及虚拟磁盘路径（Windows 下可将 `Disk image location` 迁移至空间充足的非系统盘，避免 C 盘爆满）。\n\n第二，配置网络代理与镜像加速：若本机运行了代理客户端，可在“Settings -> Resources -> Proxies”中开启“Manual proxy configuration”，填入本机代理地址（注意在容器内部访问宿主机代理端口时通常使用 `http://host.docker.internal:端口号`，而在宿主机拉取镜像时填写 `http://127.0.0.1:端口号`）；也可在“Settings -> Docker Engine”的 JSON 配置中添加 `registry-mirrors` 字段并点击“Apply & restart”生效。第三，登录 Docker Hub 账号（可选），用于提升匿名拉取频率限制与推送私有镜像。第四，在终端运行 `docker --version` 与 `docker info` 验证命令行已正确连接守护进程。"
+    },
+    {
+      "id": "features",
+      "title": "6. 核心功能",
+      "content": "Docker Desktop 的核心功能围绕容器全生命周期管理与本地云原生开发构建。首先是可视化控制面板（Dashboard）：用户无需记忆复杂参数即可查看运行中的容器、停止的容器、本地镜像体积、数据卷（Volumes）与自定义网络（Networks），并能一键进入容器终端（Exec）、查看实时标准输出日志（Logs）及监控单容器的 CPU、内存和网络 I/O 占用。\n\n其次是集成化的 Docker Compose 与 Buildx 能力：通过多容器编排，可将数据库、缓存、后端 API 与前端静态服务定义在同一份 `compose.yaml` 中统一启停；Buildx 则支持多平台架构交叉编译与构建缓存复用。第三，Docker Scout 与安全扫描集成：能够分析本地镜像包含的软件包物料清单（SBOM）及已知 CVE 漏洞，提示基础镜像升级建议。第四，Extensions 扩展生态与本地 Kubernetes：官方扩展市场提供磁盘清理、日志聚合、端口转发等插件；而在“Settings -> Kubernetes”中勾选“Enable Kubernetes”即可在本地拉起单节点集群，配合 `kubectl` 直接调试 K8s 部署清单。"
+    },
+    {
+      "id": "tutorial",
+      "title": "7. 完整使用教程",
+      "content": "下面通过一个完整的实战流程演示如何从零使用 Docker Desktop 运行并管理服务。第一步，验证环境与拉取镜像：打开终端执行 `docker run hello-world`，若终端输出“Hello from Docker!”说明引擎工作正常。接着尝试部署一个 Nginx Web 容器，执行命令 `docker run -d -p 8080:80 --name my-nginx nginx:alpine`。其中 `-d` 表示后台运行，`-p 8080:80` 将宿主机 8080 端口映射到容器内 80 端口，`--name` 指定容器名称。此时在浏览器访问 `http://localhost:8080` 即可看到 Nginx 欢迎页。\n\n第二步，日常管理容器：执行 `docker ps` 查看当前运行中的容器；使用 `docker logs -f my-nginx` 实时追踪访问日志；通过 `docker exec -it my-nginx sh` 进入容器内部交互式 Shell 检查配置文件；若需挂载本地网页目录，可先执行 `docker rm -f my-nginx` 删除旧容器，再加入 `-v ${PWD}/html:/usr/share/nginx/html` 参数实现代码热更新。第三步，使用 Docker Compose 编排项目：在空目录创建 `compose.yaml`，定义 `services`（如 `web` 与 `redis`），随后在该目录运行 `docker compose up -d` 一键启动整套服务，查看状态用 `docker compose ps`，停止并清理网络用 `docker compose down`。第四步，定期清理冗余资源：运行 `docker system df` 查看磁盘占用，使用 `docker image prune` 或 `docker system prune` 清理悬空镜像与已退出的临时容器。"
+    },
+    {
+      "id": "common-issues",
+      "title": "8. 常见问题",
+      "content": "新手使用 Docker Desktop 最常遇到的问题集中在网络拉取、磁盘膨胀与商业授权边界三方面。首先，在执行 `docker pull` 时频繁出现连接超时或 TLS 握手失败，通常是因为未在 Docker Desktop 的“Proxies”设置中正确配置代理，或代理软件开启了 TUN 模式但未处理本地回环与 DNS 解析；请注意 Docker 守护进程运行在虚拟机中，修改宿主机系统环境变量 `HTTP_PROXY` 往往对 `docker pull` 无效，必须在图形界面设置或写入 systemd/daemon 配置。\n\n其次，Windows 用户常发现即使删除了容器和镜像，C 盘空间依然没有释放。这是因为 WSL 2 使用动态扩展的虚拟硬盘文件（`ext4.vhdx`），文件删除后默认不会自动缩容。用户可在 Docker Desktop 中点击设置图标进入“Resources -> Advanced”调整虚拟磁盘上限，或使用内置的清理按钮，必要时以管理员权限在关闭 Docker 后使用 `Optimize-VHD` 或 `diskpart` 压缩虚拟磁盘。最后，关于免费使用边界：Docker Desktop 对个人学习、教育机构、非商业开源项目以及员工少于 250 人且年营收低于 1000 万美元的小型企业免费；超出该规模的企业商业使用需购买 Docker Pro、Team 或 Business 订阅。"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "9. 故障排查",
+      "content": "当 Docker Desktop 无法启动或长时间停留在“Docker Desktop starting...”状态时，可按以下顺序逐步排查。第一，Windows 环境下打开 PowerShell 执行 `wsl --list --verbose`，确认 `docker-desktop` 与 `docker-desktop-data`（新版合并为单一发行版）状态正常且版本为 `2`；若提示“WSL 2 installation is incomplete”或内核过旧，立即执行 `wsl --update` 并在控制面板确认“适用于 Linux 的 Windows 子系统”和“虚拟机平台”两项 Windows 功能已勾选。第二，检查硬件虚拟化是否被关闭或被其他软件占用：打开任务管理器“性能 -> CPU”页签查看“虚拟化：已启用”，若为禁用状态需进入主板 BIOS 开启 Intel VT-x 或 AMD-V。\n\n第三，排查端口占用与套接字权限：启动容器报错 `ports are not available` 时，在 Windows 使用 `netstat -ano | findstr :端口号`（macOS/Linux 使用 `lsof -i :端口号`）查找冲突进程，注意 Windows Hyper-V 保留端口区间有时会与常见端口冲突，可通过 `netsh interface ipv4 show excludedportrange protocol=tcp` 查看；Linux 下若提示 `permission denied` 连接 `/var/run/docker.sock`，需将当前用户加入 `docker` 用户组并重新登录。第四，若界面彻底卡死或状态异常，点击右上角小虫子图标（Troubleshoot）执行“Restart Docker Desktop”或“Clean / Purge data”（注意清理数据会移除本地镜像与容器，操作前请确认数据已备份）。"
+    },
+    {
+      "id": "security",
+      "title": "10. 安全注意事项",
+      "content": "容器虽然提供进程与文件系统隔离，但并非绝对安全的沙箱，错误配置仍可能带来宿主机安全风险。第一，切勿将宿主机敏感目录（如根目录 `/`、`C:\\Users` 全盘或 `~/.ssh` 私钥目录）直接以读写模式挂载进来源不明的第三方容器，否则容器内进程一旦以 `root` 权限运行即可篡改或窃取宿主机文件。第二，谨慎使用 `--privileged` 特权模式以及挂载 `/var/run/docker.sock`：将 Docker 套接字暴露给容器等同于赋予该容器控制整个宿主机 Docker 引擎的最高权限，仅在明确可信的 CI/CD 或管理面板工具中按需启用。\n\n第三，坚持最小权限原则与官方镜像来源：优先拉取带有“Docker Official Image”或“Verified Publisher”标识的镜像，并在生产或公开测试的 `Dockerfile` 中使用非 root 用户（`USER` 指令）运行应用；同时切勿把数据库密码、API Token 等敏感凭据硬编码在 `Dockerfile` 或公开的 `compose.yaml` 中，应通过 `.env` 文件配合 `.gitignore` 或 Docker Secrets 机制管理。第四，定期更新 Docker Desktop 版本以及时修补底层 runc、containerd 与虚拟化组件的已知安全漏洞。"
+    },
+    {
+      "id": "compatibility",
+      "title": "11. 版本兼容性",
+      "content": "Docker Desktop 的版本兼容性主要涉及操作系统生命周期、CPU 架构差异以及 Docker Compose 规范演进三个维度。首先，Docker 官方遵循严格的操作系统支持窗口，例如 macOS 仅支持当前最新及前两个大版本，老旧 macOS（如 macOS 12 Monterey 及更早版本）无法安装最新版 Docker Desktop，需降级至历史归档版本或改用 Colima、OrbStack 等轻量替代方案；Windows 10 需确保版本号不低于 22H2，且企业 LTSC 旧版本可能因缺少现代 WSL 2 组件而无法正常运行。\n\n其次，在 CPU 架构方面，Apple Silicon（ARM64）与 Windows ARM64 设备默认拉取 `linux/arm64` 镜像；若目标镜像仅提供 `linux/amd64` 版本，需通过 `--platform linux/amd64` 参数并依赖 Rosetta 2 或 QEMU 模拟运行，此时部分依赖特定 x86 内核指令集的老旧数据库镜像可能出现性能下降或崩溃。最后，在命令规范上，新版 Docker Desktop 已内置 Docker Compose V2（命令为 `docker compose`，带空格），全面取代已停止维护的 Python 版 `docker-compose` V1（带连字符），旧版配置中的 `version: '3'` 顶级字段在新规范中已废弃为可选提示，迁移旧项目时建议移除过时字段以消除警告。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Docker Desktop 和 Linux 服务器上的 Docker Engine 有什么区别？",
+      "answer": "Docker Engine 是直接运行在 Linux 内核上的开源容器守护进程与命令行工具，通常没有图形界面，也不依赖额外的虚拟机层，主要部署在生产服务器或云主机上。而 Docker Desktop 是官方面向 Windows、macOS 与桌面版 Linux 推出的集成开发套件，它在内部通过 WSL 2 或轻量级虚拟机来承载 Linux 内核与 Docker Engine，并额外提供可视化控制面板、单节点 Kubernetes 一键集群、Docker Scout 镜像漏洞扫描以及图形化代理配置界面。对于个人电脑上的学习、编码与多容器联调，推荐使用开箱即用的 Docker Desktop；而在正式的生产环境或无界面 Linux 服务器上，则应当直接安装纯命令行版的 Docker Engine，以获得更低的内存开销与更直接的宿主机性能。"
+    },
+    {
+      "question": "为什么开启代理软件后，终端能科学上网但 docker pull 依然超时？",
+      "answer": "这是因为容器引擎的镜像拉取请求实际上是由运行在后台虚拟机或子系统内部的守护进程发起的，它属于独立的网络命名空间服务，默认情况下并不会自动继承桌面终端会话里设置的系统代理环境变量。解决该问题的正确方式是打开桌面客户端图形界面，点击右上角设置图标进入“Settings -> Resources -> Proxies”，开启“Manual proxy configuration”手动代理开关，然后在网页与加密传输代理栏填入本机代理监听地址与端口（例如 `http://127.0.0.1:7890`），最后点击右下角的“Apply & restart”重启容器引擎。此外，如果本机代理软件开启了虚拟网卡接管模式，还需确认代理客户端已放行本地回环流量且未阻断虚拟机的域名解析请求。"
+    },
+    {
+      "question": "在 Windows 上使用 Docker Desktop，必须开启 Hyper-V 吗？家庭版能用吗？",
+      "answer": "不需要启用传统意义上的完整虚拟机管理器，家庭版桌面系统用户也完全可以正常安装和运行这款容器套件。官方目前在微软桌面平台上默认推荐采用第二代适用于开源系统的子系统作为容器后端引擎，而该子系统仅依赖系统内置的“虚拟机平台”这一轻量级虚拟化基础组件，不受只有专业版、企业版或教育版才开放完整虚拟机管理器的系统版本限制。只要先在电脑主板固件界面中启用处理器硬件虚拟化功能，并在控制面板的启用或关闭系统功能中勾选适用于开源系统的子系统与虚拟机平台，随后在安装向导中保留勾选子系统后端，家庭版系统同样能够获得接近原生环境的高效容器运行体验。"
+    },
+    {
+      "question": "如何把 Docker Desktop 占用的 C 盘镜像和数据目录迁移到 D 盘？",
+      "answer": "新版本桌面客户端已经支持直接在图形界面中修改虚拟磁盘存储路径，整个迁移过程非常安全便捷，无需手工导出和重新导入镜像与容器。具体操作方法是：打开主窗口后点击右上角齿轮图标进入“Settings”，在左侧菜单中选择“Resources -> Advanced”，向下滚动页面找到“Disk image location”磁盘镜像位置配置项，点击右侧的“Browse”浏览按钮，在空间充足的非系统盘（例如空间较大的数据盘）中新建并选中一个空文件夹，最后点击右下角的“Apply & restart”应用并重启按钮。确认后，软件会自动停止当前运行的容器引擎，并将原有的虚拟磁盘镜像完整迁移到指定的新目录中，迁移完毕后即可明显释放系统盘的可用空间。"
+    },
+    {
+      "question": "个人开发者和小团队使用 Docker Desktop 需要付费吗？",
+      "answer": "根据 Docker 官方现行的订阅与许可协议，Docker Desktop 的个人免费版允许个人开发者、在校学生、教育科研机构、非商业性质的开源项目以及满足特定规模限制的小型商业企业免费使用。具体判定标准为：如果一家商业公司的全球员工总人数少于二百五十人，并且公司年营业总收入低于一千万美元，那么该企业的开发人员无需购买付费订阅即可合法在办公电脑上使用 Docker Desktop。只有当商业企业的员工总人数达到二百五十人及以上，或者年营业收入达到及超过一千万美元时，才需要按照每位开发者购买 Docker Pro、Team 或 Business 商业授权许可。"
+    }
+  ]
+}

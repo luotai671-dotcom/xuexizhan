@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/siteData';
+---
+
+<BaseLayout
+  title="联系我们与资料勘误"
+  description="联系机场学习站编辑团队，提交 23 家机场参数变更勘误、AI 工具定价更新或软件教程纠错建议。"
+>
+  <article class="brand-card p-6 md:p-8 article-prose">
+    <h1 class="text-2xl font-extrabold m-0 mb-3" style="color: var(--color-text-main);">
+      联系我们与资料勘误（{SITE_INFO.name}）
+    </h1>
+    <p>
+      {SITE_INFO.name}（<code>{SITE_INFO.domain}</code>）致力于持续维护客观、透明、可核验的技术知识库与服务商资料库。如果您在阅读过程中发现以下情况，欢迎通过官方公开邮箱与编辑团队取得联系：
+    </p>
+
+    <h2>一、受理范围</h2>
+    <ul>
+      <li><strong>资料勘误与更新</strong>：若某家机场的起步价格、优惠码或线路披露（如“待核实”状态更新）发生变化，请附带可核验的官方公告截图或来源说明。</li>
+      <li><strong>AI 工具与软件教程纠错</strong>：软件版本升级导致菜单路径、命令行参数或官方定价出现变更。</li>
+      <li><strong>页面故障与死链反馈</strong>：站内跳转、排版异常或资源加载问题。</li>
+    </ul>
+
+    <h2>二、联系方式与响应说明</h2>
+    <ul>
+      <li><strong>编辑部邮箱</strong>：<code>editor@jichangxxz.homes</code></li>
+      <li><strong>资料核验原则</strong>：本站不接受任何付费删改客观事实或虚构测速数据的商业合作请求；所有勘误信息经核实后将在对应页面同步更新“最后核实时间”。</li>
+    </ul>
+  </article>
+</BaseLayout>

@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "updatedAt": "2026-12-12",
+    "policy": "三级关键词体系：一级核心词、二级细分词、三级长尾场景词均唯一映射至最合适的目标URL，避免站内同类意图内耗。"
+  },
+  "tier1": [
+    { "keyword": "机场推荐", "targetUrl": "/recommend/", "intent": "预算分层与主推方案选购导航" },
+    { "keyword": "机场排行榜", "targetUrl": "/ranking/", "intent": "23家固定排位规则与完整榜单查询" },
+    { "keyword": "机场测评", "targetUrl": "/reviews/", "intent": "23家机场独立参数档案与测评索引" },
+    { "keyword": "机场购买指南", "targetUrl": "/articles/airport-buying-guide/", "intent": "选购方法论、预算决策与核验清单" },
+    { "keyword": "机场线路", "targetUrl": "/knowledge/#lines", "intent": "IEPL/IPLC/公网中转/直连线路架构科普" },
+    { "keyword": "VPN推荐", "targetUrl": "/knowledge/#vpn", "intent": "VPN与规则代理对比及安全选型入门" }
+  ],
+  "tier2": [
+    { "keyword": "便宜机场推荐", "targetUrl": "/recommend/#budget", "intent": "8元-15元低预算入门方案筛选" },
+    { "keyword": "稳定机场推荐", "targetUrl": "/articles/how-to-read-ranking/", "intent": "客观评估稳定性维度与排位透明度解读" },
+    { "keyword": "IEPL机场", "targetUrl": "/articles/iepl-vs-iplc/", "intent": "IEPL国际以太网专线原理与代表服务对比" },
+    { "keyword": "IPLC机场", "targetUrl": "/articles/intranet-iepl-architecture/", "intent": "IPLC/内网专线混合架构深度剖析" },
+    { "keyword": "机场价格对比", "targetUrl": "/ranking/", "intent": "23家机场8元至30元起步价横向对比" },
+    { "keyword": "机场月付", "targetUrl": "/articles/budget-airports-guide/", "intent": "月付试错原则与低沉没成本采购策略" },
+    { "keyword": "机场节点", "targetUrl": "/articles/url-test-vs-tcp-ping/", "intent": "节点延迟测试方法（URL-Test与TCP Ping差异）" },
+    { "keyword": "机场协议", "targetUrl": "/articles/vless-protocol-explained/", "intent": "VLESS轻量协议原理与主流内核生态解析" },
+    { "keyword": "VLESS协议", "targetUrl": "/knowledge/#vless", "intent": "VLESS传输层组合、Reality与XTLS-Vision技术解析" },
+    { "keyword": "Clash教程", "targetUrl": "/software/clash-verge-rev/", "intent": "Clash Verge Rev与Mihomo内核安装配置教程" },
+    { "keyword": "AI工具大全", "targetUrl": "/ai-tools/", "intent": "38款AI工具分类导航与独立实战教程" }
+  ],
+  "tier3": {
+    "airports": [
+      { "keyword": "闪电鼠机场测评 优惠码 sd88", "targetUrl": "/airport/shandianshu/" },
+      { "keyword": "大佬云机场测评 优惠码 dly88", "targetUrl": "/airport/dalaoyun/" },
+      { "keyword": "环球梯机场测评 优惠码 hq66", "targetUrl": "/airport/huanqiuti/" },
+      { "keyword": "云界线机场测评 优惠码 yjx888", "targetUrl": "/airport/yunjiexian/" },
+      { "keyword": "神行加速机场测评 优惠码 sx0077", "targetUrl": "/airport/shenxing/" },
+      { "keyword": "榴莲云机场测评 优惠码 ll88", "targetUrl": "/airport/liulianyun/" },
+      { "keyword": "极连云机场测评 优惠码 jly888", "targetUrl": "/airport/jilianyun/" },
+      { "keyword": "二猫云机场测评 25元IEPL", "targetUrl": "/airport/ermaoyun/" },
+      { "keyword": "灵动云机场测评 优惠码 ld888", "targetUrl": "/airport/lingdongyun/" },
+      { "keyword": "瞬云机场测评 20元IPLC", "targetUrl": "/airport/shunyun/" },
+      { "keyword": "星岛梦机场测评 20元IPLC", "targetUrl": "/airport/xingdaomeng/" },
+      { "keyword": "光年梯机场测评 10元IEPL", "targetUrl": "/airport/guangnianti/" },
+      { "keyword": "飞V机场测评 优惠码 fly1111", "targetUrl": "/airport/feiv/" },
+      { "keyword": "边缘节点机场测评 优惠码 xk808", "targetUrl": "/airport/bianyuan/" },
+      { "keyword": "云图机场测评 20元IPLC", "targetUrl": "/airport/yuntu/" },
+      { "keyword": "速界机场测评 优惠码 sujie80", "targetUrl": "/airport/sujie/" },
+      { "keyword": "梯子云机场测评 优惠码 2hy85", "targetUrl": "/airport/tiziyun/" },
+      { "keyword": "闪跃机场测评 优惠码 shanyue", "targetUrl": "/airport/shanyue/" },
+      { "keyword": "隐形人机场测评 优惠码 yxr888", "targetUrl": "/airport/yinxingren/" },
+      { "keyword": "鲲鹏加速机场测评 15元IPLC", "targetUrl": "/airport/kunpeng/" },
+      { "keyword": "浪网机场测评 优惠码 lw888", "targetUrl": "/airport/langwang/" },
+      { "keyword": "光速云机场测评 15元IPLC", "targetUrl": "/airport/guangsuyun/" },
+      { "keyword": "暮光加速机场测评 优惠码 mm88", "targetUrl": "/airport/muguang/" }
+    ],
+    "platforms": [
+      { "keyword": "Windows 软件与代理配置教程", "targetUrl": "/software/windows/" },
+      { "keyword": "macOS 软件与 Homebrew 终端教程", "targetUrl": "/software/macos/" },
+      { "keyword": "Linux Ubuntu Debian Arch 运维教程", "targetUrl": "/software/linux/" },
+      { "keyword": "iOS 代理客户端与隐私配置教程", "targetUrl": "/software/ios/" },
+      { "keyword": "Android 开源代理与分应用教程", "targetUrl": "/software/android/" },
+      { "keyword": "iPadOS 分屏办公与网络配置教程", "targetUrl": "/software/ipados/" }
+    ],
+    "softwareColumns": [
+      { "keyword": "Bitwarden 密码管理器教程", "targetUrl": "/software/bitwarden/" },
+      { "keyword": "Clash Verge Rev 下载配置教程", "targetUrl": "/software/clash-verge-rev/" },
+      { "keyword": "Clash Meta Mihomo 内核教程", "targetUrl": "/software/clash-meta/" },
+      { "keyword": "sing-box 通用代理内核教程", "targetUrl": "/software/sing-box/" },
+      { "keyword": "Docker Desktop 容器代理教程", "targetUrl": "/software/docker-desktop/" },
+      { "keyword": "Git 版本控制与代理配置教程", "targetUrl": "/software/git/" },
+      { "keyword": "Homebrew macOS 包管理教程", "targetUrl": "/software/homebrew/" },
+      { "keyword": "Obsidian 双链知识库同步教程", "targetUrl": "/software/obsidian/" },
+      { "keyword": "LocalSend 局域网免流量传文件教程", "targetUrl": "/software/localsend/" }
+    ],
+    "aiToolsHub": {
+      "keyword": "2026 AI工具大全与独立使用教程",
+      "targetUrl": "/ai-tools/"
+    },
+    "searchQueries": [
+      { "keyword": "新手机场购买流程", "targetUrl": "/articles/airport-buying-guide/" },
+      { "keyword": "IEPL与IPLC区别", "targetUrl": "/articles/iepl-vs-iplc/" },
+      { "keyword": "机场订阅导入", "targetUrl": "/articles/subscription-update-troubleshooting/" },
+      { "keyword": "Windows代理配置", "targetUrl": "/articles/windows-client-setup/" },
+      { "keyword": "Clash Verge订阅导入", "targetUrl": "/software/article/clash-verge-rev-setup/" },
+      { "keyword": "sing-box规则配置", "targetUrl": "/software/article/sing-box-intro/" }
+    ]
+  }
+}

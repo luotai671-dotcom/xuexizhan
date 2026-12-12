@@ -1,0 +1,179 @@
+{
+  "platforms": [
+    {
+      "slug": "windows",
+      "name": "Windows",
+      "title": "Windows 软件与网络配置专题中心",
+      "description": "覆盖 Windows 10/11 常见故障排查、软件安装与卸载、网络代理与 TUN 模式、系统优化、驱动兼容及安全隐私指南。",
+      "topics": [
+        "常见问题与故障排查",
+        "软件安装与卸载",
+        "网络与代理配置",
+        "系统优化",
+        "驱动与兼容性",
+        "安全与隐私",
+        "软件使用教程"
+      ]
+    },
+    {
+      "slug": "macos",
+      "name": "macOS",
+      "title": "macOS 软件与终端开发专题中心",
+      "description": "面向 Apple Silicon（M 系列）与 Intel Mac 用户，涵盖权限设置、Homebrew 包管理、终端工具、网络配置与系统维护。",
+      "topics": [
+        "常见问题",
+        "软件安装",
+        "权限设置",
+        "Homebrew",
+        "终端工具",
+        "网络配置",
+        "系统维护"
+      ]
+    },
+    {
+      "slug": "linux",
+      "name": "Linux",
+      "title": "Linux 发行版与运维服务专题中心",
+      "description": "面向 Ubuntu、Debian 与 Arch Linux 用户，覆盖软件包管理、常用命令、Docker 容器、网络配置、systemd 服务管理与故障排查。",
+      "topics": [
+        "Ubuntu",
+        "Debian",
+        "Arch Linux",
+        "软件包管理",
+        "常用命令",
+        "Docker",
+        "网络配置",
+        "服务管理",
+        "故障排查"
+      ]
+    },
+    {
+      "slug": "ios",
+      "name": "iOS",
+      "title": "iOS 应用安装与网络隐私专题中心",
+      "description": "覆盖 iPhone 常见问题、App Store 应用安装、代理客户端配置、权限管理、隐私保护与日常使用教程。",
+      "topics": [
+        "常见问题",
+        "应用安装",
+        "网络设置",
+        "客户端配置",
+        "权限管理",
+        "隐私保护",
+        "使用教程"
+      ]
+    },
+    {
+      "slug": "android",
+      "name": "Android",
+      "title": "Android 开源客户端与分应用代理专题中心",
+      "description": "覆盖安卓设备常见问题、APK 签名校验安装、网络设置、开源代理客户端配置、后台权限与隐私保护。",
+      "topics": [
+        "常见问题",
+        "应用安装",
+        "网络设置",
+        "客户端配置",
+        "权限管理",
+        "隐私保护",
+        "使用教程"
+      ]
+    },
+    {
+      "slug": "ipados",
+      "name": "iPadOS",
+      "title": "iPadOS 大屏办公与网络配置专题中心",
+      "description": "面向 iPad 生产力场景，覆盖常见问题、应用安装、网络代理设置、分屏客户端配置、权限与隐私保护。",
+      "topics": [
+        "常见问题",
+        "应用安装",
+        "网络设置",
+        "客户端配置",
+        "权限管理",
+        "隐私保护",
+        "使用教程"
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "slug": "bitwarden",
+      "name": "Bitwarden",
+      "tagline": "开源跨平台密码管理器",
+      "officialUrl": "https://bitwarden.com/",
+      "platforms": ["Windows", "macOS", "Linux", "iOS", "Android", "iPadOS", "浏览器扩展"],
+      "description": "Bitwarden 是一款经过独立安全审计的开源密码管理器，支持端到端加密同步、通行密钥（Passkey）与自托管 Vaultwarden 部署。",
+      "versionNote": "建议通过官网或各平台官方应用商店获取最新发行版，定期检查扩展与桌面客户端版本同步。"
+    },
+    {
+      "slug": "clash-verge-rev",
+      "name": "Clash Verge Rev",
+      "tagline": "基于 Tauri 与 Mihomo 内核的跨平台代理客户端",
+      "officialUrl": "https://github.com/clash-verge-rev/clash-verge-rev",
+      "platforms": ["Windows", "macOS", "Linux"],
+      "description": "Clash Verge Rev 是社区活跃维护的现代桌面端代理 GUI，内置 Mihomo（Clash.Meta）内核，支持 TUN 虚拟网卡、配置覆写脚本与全平台原生编译。",
+      "versionNote": "仅支持桌面端（Windows / macOS / Linux），不支持 iOS 与 Android。"
+    },
+    {
+      "slug": "clash-meta",
+      "name": "Clash.Meta (Mihomo)",
+      "tagline": "现代规则代理核心引擎",
+      "officialUrl": "https://github.com/MetaCubeX/mihomo",
+      "platforms": ["Windows", "macOS", "Linux", "Android"],
+      "description": "Mihomo（原 Clash.Meta）是支持 VLESS、Hysteria2、TUIC 与高级规则集的开源代理内核，为众多桌面与安卓客户端提供底层驱动。",
+      "versionNote": "内核本身支持跨平台命令行及软路由，iOS 端需使用基于兼容架构的独立商业客户端。"
+    },
+    {
+      "slug": "sing-box",
+      "name": "sing-box",
+      "tagline": "通用高性能跨平台代理平台",
+      "officialUrl": "https://sing-box.sagernet.org/",
+      "platforms": ["Windows", "macOS", "Linux", "iOS", "Android", "iPadOS"],
+      "description": "sing-box 是采用现代模块化架构的通用代理平台，统一 JSON 配置规范，原生覆盖桌面端、移动端与嵌入式路由器环境。",
+      "versionNote": "建议确保服务端订阅格式与本地 sing-box 主版本号匹配，升级大版本前注意查阅配置变更说明。"
+    },
+    {
+      "slug": "docker-desktop",
+      "name": "Docker Desktop",
+      "tagline": "桌面端容器开发与编排环境",
+      "officialUrl": "https://www.docker.com/products/docker-desktop/",
+      "platforms": ["Windows", "macOS", "Linux"],
+      "description": "Docker Desktop 为开发者提供开箱即用的容器引擎、Docker Compose 与本地 Kubernetes 测试环境，支持 WSL2 与 Apple Virtualization。",
+      "versionNote": "不支持移动端（iOS/Android/iPadOS）；企业商业使用需留意官方许可条款。"
+    },
+    {
+      "slug": "git",
+      "name": "Git",
+      "tagline": "分布式版本控制系统",
+      "officialUrl": "https://git-scm.com/",
+      "platforms": ["Windows", "macOS", "Linux"],
+      "description": "Git 是现代软件工程不可或缺的分布式版本控制工具，配合 SSH 密钥与 HTTP/SOCKS5 代理配置可高效协同全球开源仓库。",
+      "versionNote": "Windows 推荐官方 Git for Windows，macOS 可通过 Xcode Command Line Tools 或 Homebrew 安装。"
+    },
+    {
+      "slug": "homebrew",
+      "name": "Homebrew",
+      "tagline": "macOS 与 Linux 缺失的软件包管理器",
+      "officialUrl": "https://brew.sh/",
+      "platforms": ["macOS", "Linux"],
+      "description": "Homebrew 是 macOS 开发者最常用的命令行包管理器（亦支持 Linuxbrew），用于一键安装、升级与管理开源 CLI 工具和桌面应用（Cask）。",
+      "versionNote": "仅支持 macOS 与 Linux（Windows 用户需在 WSL2 Linux 子系统内使用，不支持原生 Windows）。"
+    },
+    {
+      "slug": "obsidian",
+      "name": "Obsidian",
+      "tagline": "本地优先的双链 Markdown 知识库",
+      "officialUrl": "https://obsidian.md/",
+      "platforms": ["Windows", "macOS", "Linux", "iOS", "Android", "iPadOS"],
+      "description": "Obsidian 将笔记以纯文本 Markdown 文件保存在本地目录，通过双向链接、图谱视图与丰富社区插件构建个人长期知识体系。",
+      "versionNote": "个人使用免费；官方 Sync 云同步与 Publish 服务为可选付费项，亦可通过 Git/iCloud/WebDAV 同步。"
+    },
+    {
+      "slug": "localsend",
+      "name": "LocalSend",
+      "tagline": "开源免费的全平台局域网文件传输工具",
+      "officialUrl": "https://localsend.org/",
+      "platforms": ["Windows", "macOS", "Linux", "iOS", "Android", "iPadOS"],
+      "description": "LocalSend 基于本地 Wi-Fi 局域网实现设备间安全加密传输，无需互联网连接、不依赖第三方云盘，即可在手机与电脑之间互传大文件。",
+      "versionNote": "全平台开源免费；使用代理软件开启 TUN 模式时，需确保局域网网段被正确绕过以免影响设备发现。"
+    }
+  ]
+}

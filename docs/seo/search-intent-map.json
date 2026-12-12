@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "updatedAt": "2026-12-12",
+    "principle": "每个搜索意图仅对应一个主承载页面，杜绝站内关键词互相竞争。"
+  },
+  "intents": [
+    {
+      "intentId": "airport-selection-budget",
+      "searchIntent": "用户希望按月付预算（8元/15元/20元+）快速筛选机场推荐方案",
+      "primaryKeyword": "机场推荐",
+      "secondaryKeywords": ["便宜机场推荐", "8元机场推荐"],
+      "canonicalTarget": "/recommend/"
+    },
+    {
+      "intentId": "airport-ranking-table",
+      "searchIntent": "用户希望查看23家机场完整排名顺序、价格对比与固定排位规则",
+      "primaryKeyword": "机场排行榜",
+      "secondaryKeywords": ["机场价格对比", "23家机场排名"],
+      "canonicalTarget": "/ranking/"
+    },
+    {
+      "intentId": "airport-reviews-hub",
+      "searchIntent": "用户希望浏览全部机场的独立参数测评目录",
+      "primaryKeyword": "机场测评",
+      "secondaryKeywords": ["机场参数档案", "独立机场评测"],
+      "canonicalTarget": "/reviews/"
+    },
+    {
+      "intentId": "ai-tools-directory",
+      "searchIntent": "用户希望按分类（对话/绘画/视频/编程/智能体/自动化）查找AI工具及完整教程",
+      "primaryKeyword": "AI工具大全",
+      "secondaryKeywords": ["AI工具教程", "2026热门AI软件"],
+      "canonicalTarget": "/ai-tools/"
+    },
+    {
+      "intentId": "software-os-hubs",
+      "searchIntent": "用户按操作系统（Windows/macOS/Linux/iOS/Android/iPadOS）查找软件与排障教程",
+      "primaryKeyword": "全平台软件教程",
+      "secondaryKeywords": ["Windows教程", "macOS教程", "Linux教程"],
+      "canonicalTarget": "/software/"
+    }
+  ]
+}

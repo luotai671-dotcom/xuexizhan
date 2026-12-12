@@ -1,0 +1,227 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import { getRankedAirports } from '../../lib/siteData';
+
+const allArticles = await getCollection('articles');
+const airports = getRankedAirports();
+
+function byCategory(cat: string) {
+  return allArticles.filter((a) => a.data.category === cat);
+}
+
+const topics = [
+  {
+    id: 'topic-1',
+    num: '01',
+    title: '机场推荐与购买指南',
+    desc: '聚焦月付预算规划、8元档高性价比入门方案与固定排位解读逻辑。',
+    keywords: [
+      { label: '机场推荐', href: '/tags/机场推荐/' },
+      { label: '便宜机场', href: '/tags/便宜机场/' },
+      { label: '选购指南', href: '/tags/选购指南/' },
+      { label: '8元机场', href: '/tags/8元机场/' },
+    ],
+    items: byCategory('机场推荐与购买指南').map((a) => ({
+      title: a.data.title,
+      desc: a.data.description,
+      href: `/articles/${a.id}/`,
+      meta: `${a.data.readingMinutes} 分钟阅读 · 更新 ${a.data.updatedAt}`,
+    })),
+  },
+  {
+    id: 'topic-2',
+    num: '02',
+    title: '机场品牌与深度测评',
+    desc: '按固定排位展示代表性机场独立档案，包含原始价格、线路架构、协议与优惠码核验。',
+    keywords: [
+      { label: '闪电鼠测评', href: '/airport/shandianshu/' },
+      { label: '大佬云测评', href: '/airport/dalaoyun/' },
+      { label: '极连云测评', href: '/airport/jilianyun/' },
+      { label: '全部23家测评', href: '/reviews/' },
+    ],
+    items: airports.slice(0, 5).map((ap) => ({
+      title: `${ap.name} 独立参数测评（Rank #${ap.rank}）`,
+      desc: ap.summary,
+      href: ap.reviewPath,
+      meta: `${ap.startingPrice} · ${ap.lineType} · ${ap.protocol}`,
+    })),
+  },
+  {
+    id: 'topic-3',
+    num: '03',
+    title: 'IEPL/IPLC线路知识',
+    desc: '科普国际以太网专线、私有租用电路、国内内网中转与直连路径差异。',
+    keywords: [
+      { label: 'IEPL', href: '/tags/IEPL/' },
+      { label: 'IPLC', href: '/tags/IPLC/' },
+      { label: '专线知识', href: '/tags/专线知识/' },
+      { label: '内网专线', href: '/tags/内网专线/' },
+    ],
+    items: byCategory('IEPL/IPLC线路知识').map((a) => ({
+      title: a.data.title,
+      desc: a.data.description,
+      href: `/articles/${a.id}/`,
+      meta: `${a.data.readingMinutes} 分钟阅读 · 更新 ${a.data.updatedAt}`,
+    })),
+  },
+  {
+    id: 'topic-4',
+    num: '04',
+    title: 'VPN与代理协议',
+    desc: '深入理解 VLESS 协议、传统 VPN 与规则代理的区别，以及三大开源内核特性。',
+    keywords: [
+      { label: 'VLESS', href: '/tags/VLESS/' },
+      { label: 'VPN教程', href: '/tags/VPN教程/' },
+      { label: 'TUN模式', href: '/tags/TUN模式/' },
+      { label: 'Mihomo', href: '/tags/Mihomo/' },
+    ],
+    items: byCategory('VPN与代理协议').map((a) => ({
+      title: a.data.title,
+      desc: a.data.description,
+      href: `/articles/${a.id}/`,
+      meta: `${a.data.readingMinutes} 分钟阅读 · 更新 ${a.data.updatedAt}`,
+    })),
+  },
+  {
+    id: 'topic-5',
+    num: '05',
+    title: 'AI工具热门搜索',
+    desc: '梳理科研与开发常用 AI 工具、访问风控排查与命令行 SDK 代理配置方法。',
+    keywords: [
+      { label: 'AI工具', href: '/tags/AI工具/' },
+      { label: 'ChatGPT', href: '/tags/ChatGPT/' },
+      { label: 'Claude', href: '/tags/Claude/' },
+      { label: 'Cursor', href: '/tags/Cursor/' },
+    ],
+    items: byCategory('AI工具热门搜索').map((a) => ({
+      title: a.data.title,
+      desc: a.data.description,
+      href: `/articles/${a.id}/`,
+      meta: `${a.data.readingMinutes} 分钟阅读 · 更新 ${a.data.updatedAt}`,
+    })),
+  },
+  {
+    id: 'topic-6',
+    num: '06',
+    title: 'Windows与macOS教程',
+    desc: '覆盖桌面端开源客户端安装核验、系统代理与 TUN 模式开启、系统时间校准等实用教程。',
+    keywords: [
+      { label: 'Windows教程', href: '/tags/Windows教程/' },
+      { label: 'macOS教程', href: '/tags/macOS教程/' },
+      { label: 'Clash Verge Rev', href: '/tags/Clash Verge Rev/' },
+      { label: 'v2rayN', href: '/tags/v2rayN/' },
+    ],
+    items: byCategory('Windows与macOS教程').map((a) => ({
+      title: a.data.title,
+      desc: a.data.description,
+      href: `/articles/${a.id}/`,
+      meta: `${a.data.readingMinutes} 分钟阅读 · 更新 ${a.data.updatedAt}`,
+    })),
+  },
+  {
+    id: 'topic-7',
+    num: '07',
+    title: 'Linux与移动设备教程',
+    desc: '涵盖 iOS Shadowrocket、Android v2rayNG、Linux systemd 守护与 OpenWrt 旁路由科普。',
+    keywords: [
+      { label: 'Android教程', href: '/tags/Android教程/' },
+      { label: 'iOS教程', href: '/tags/iOS教程/' },
+      { label: 'Linux教程', href: '/tags/Linux教程/' },
+      { label: 'OpenWrt', href: '/tags/OpenWrt/' },
+    ],
+    items: byCategory('Linux与移动设备教程').map((a) => ({
+      title: a.data.title,
+      desc: a.data.description,
+      href: `/articles/${a.id}/`,
+      meta: `${a.data.readingMinutes} 分钟阅读 · 更新 ${a.data.updatedAt}`,
+    })),
+  },
+  {
+    id: 'topic-8',
+    num: '08',
+    title: '代理客户端与常见问题',
+    desc: '解决订阅拉取失败、TCP Ping 与真连接延迟差异、流量倍率计算等日常高频疑问。',
+    keywords: [
+      { label: '常见问题', href: '/tags/常见问题/' },
+      { label: '客户端教程', href: '/tags/客户端教程/' },
+      { label: '订阅更新', href: '/tags/订阅更新/' },
+      { label: '流量倍率', href: '/tags/流量倍率/' },
+    ],
+    items: byCategory('代理客户端与常见问题').map((a) => ({
+      title: a.data.title,
+      desc: a.data.description,
+      href: `/articles/${a.id}/`,
+      meta: `${a.data.readingMinutes} 分钟阅读 · 更新 ${a.data.updatedAt}`,
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="热门搜索中心 · 八大专题索引"
+  description="机场学习站热门搜索中心，涵盖机场推荐、品牌测评、IEPL/IPLC线路、VPN协议、AI工具与全平台软件教程八大专题，所有关键词均映射真实页面。"
+>
+  <div class="space-y-6">
+    <section class="brand-card p-6">
+      <div class="text-xs font-semibold text-teal-700 mb-1">全站内容聚合 · 真实页面映射</div>
+      <h1 class="text-2xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+        热门搜索中心（八大专题）
+      </h1>
+      <p class="text-sm text-slate-600 m-0 mb-4 leading-relaxed">
+        本页按知识维度汇总全站八大高频检索专题，每个专题均直接关联真实文章与独立测评页面，不虚构任何实时搜索热度或搜索量指标。
+      </p>
+      <SearchBox compact />
+      <div class="flex flex-wrap gap-2 mt-4">
+        {topics.map((t) => (
+          <a
+            href={`#${t.id}`}
+            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 no-underline transition-colors"
+          >
+            {t.num}. {t.title}
+          </a>
+        ))}
+      </div>
+    </section>
+
+    {topics.map((topic) => (
+      <section id={topic.id} class="brand-card p-5 scroll-mt-20">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="text-lg font-bold m-0 flex items-center gap-2" style="color: var(--color-text-main);">
+            <span class="px-2 py-0.5 rounded bg-teal-700 text-white text-xs font-bold">{topic.num}</span>
+            {topic.title}
+          </h2>
+          <span class="text-xs text-slate-500">收录 {topic.items.length} 篇真实内容</span>
+        </div>
+        <p class="text-xs text-slate-600 m-0 mb-3">{topic.desc}</p>
+
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          {topic.keywords.map((kw) => (
+            <a
+              href={kw.href}
+              class="px-2.5 py-1 rounded-full text-xs font-medium border bg-teal-50/70 text-teal-800 hover:bg-teal-100 no-underline transition-colors"
+              style="border-color: var(--color-hover-border);"
+            >
+              # {kw.label}
+            </a>
+          ))}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {topic.items.map((item) => (
+            <a
+              href={item.href}
+              class="p-3.5 rounded-xl border bg-slate-50/80 hover:bg-teal-50/60 no-underline transition-colors block"
+              style="border-color: var(--color-border);"
+            >
+              <div class="text-sm font-bold text-slate-900 mb-1 leading-snug">{item.title}</div>
+              <p class="text-xs text-slate-600 m-0 mb-2 line-clamp-2 leading-relaxed">{item.desc}</p>
+              <div class="text-[11px] text-teal-700 font-medium">{item.meta}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

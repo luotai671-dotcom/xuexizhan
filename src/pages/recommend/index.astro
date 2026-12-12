@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import topicFaqs from '../../data/topic-faqs.json';
+import { getRankedAirports, getBudgetAirports, getFeaturedAirport } from '../../lib/siteData';
+
+const featured = getFeaturedAirport();
+const budgetAirports = getBudgetAirports();
+const midHighAirports = getRankedAirports().filter((a) => a.priceNumber > 15);
+const guides = (await getCollection('articles')).filter((a) => a.data.category === '机场推荐与购买指南');
+const recFaqs = topicFaqs.recommend;
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: recFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="机场推荐与按预算选购导航"
+  description="按月付预算、IEPL/IPLC线路与VLESS协议梳理机场推荐方案，含8元-15元高性价比入门机场与主推闪电鼠资料。"
+  jsonLd={faqSchema}
+>
+  <div class="space-y-6">
+    <section class="brand-card p-6">
+      <h1 class="text-2xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+        机场推荐与预算分层导航
+      </h1>
+      <p class="text-sm text-slate-600 m-0 leading-relaxed">
+        结合本站 23 家已登记服务商的公开起步价、线路架构与优惠码信息，按不同预算需求提供结构化选购入口。外链均标注商业推广关系。
+      </p>
+    </section>
+
+    <section class="rounded-xl p-5 border bg-teal-50/50" style="border-color: var(--color-hover-border);">
+      <div class="flex items-center justify-between mb-2">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Rank #1 主推方案</span>
+        <span class="text-sm font-bold text-teal-800">{featured.startingPrice}</span>
+      </div>
+      <h2 class="text-xl font-bold m-0 mb-2">{featured.name}</h2>
+      <p class="text-sm text-slate-700 m-0 mb-4">{featured.summary}</p>
+      <div class="flex flex-wrap gap-3">
+        <a href={featured.goPath} rel="nofollow sponsored noopener noreferrer" target="_blank" class="brand-btn-primary px-4 py-2 text-sm no-underline">
+          前往官网（商业推广 · 优惠码 {featured.coupon}）
+        </a>
+        <a href={featured.reviewPath} class="brand-btn-secondary px-4 py-2 text-sm no-underline">
+          查看独立测评
+        </a>
+      </div>
+    </section>
+
+    <section id="budget" class="brand-card p-5 scroll-mt-20">
+      <h2 class="text-lg font-bold m-0 mb-1">便宜机场与入门高性价比区间（8元–15元/月）</h2>
+      <p class="text-xs text-slate-500 m-0 mb-4">适合学生群体、日常资料检索与备用订阅，共收录 {budgetAirports.length} 家。</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {budgetAirports.map((a) => (
+          <div class="p-4 rounded-xl border bg-slate-50/70" style="border-color: var(--color-border);">
+            <div class="flex items-center justify-between mb-1.5">
+              <a href={a.reviewPath} class="font-bold text-slate-900 hover:text-teal-700 no-underline">
+                #{a.rank} {a.name}
+              </a>
+              <span class="text-xs font-bold text-teal-800">{a.startingPrice}</span>
+            </div>
+            <div class="text-xs text-slate-600 mb-3">
+              线路：{a.lineType} · 协议：{a.protocol} · 优惠码：{a.coupon}
+            </div>
+            <div class="flex gap-2">
+              <a href={a.reviewPath} class="brand-btn-secondary px-3 py-1.5 text-xs no-underline">测评</a>
+              <a href={a.goPath} rel="nofollow sponsored noopener noreferrer" target="_blank" class="brand-btn-primary px-3 py-1.5 text-xs no-underline">
+                官网(推广)
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-1">中高端专线区间（18元–30元/月）</h2>
+      <p class="text-xs text-slate-500 m-0 mb-4">适合高频率开发协同或明确需要 IPLC/IEPL 专线方案的用户，共 {midHighAirports.length} 家。</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {midHighAirports.map((a) => (
+          <div class="p-4 rounded-xl border bg-slate-50/70" style="border-color: var(--color-border);">
+            <div class="flex items-center justify-between mb-1.5">
+              <a href={a.reviewPath} class="font-bold text-slate-900 hover:text-teal-700 no-underline">
+                #{a.rank} {a.name}
+              </a>
+              <span class="text-xs font-bold text-teal-800">{a.startingPrice}</span>
+            </div>
+            <div class="text-xs text-slate-600 mb-3">
+              线路：{a.lineType} · 协议：{a.protocol} · 优惠码：{a.coupon}
+            </div>
+            <div class="flex gap-2">
+              <a href={a.reviewPath} class="brand-btn-secondary px-3 py-1.5 text-xs no-underline">测评</a>
+              <a href={a.goPath} rel="nofollow sponsored noopener noreferrer" target="_blank" class="brand-btn-primary px-3 py-1.5 text-xs no-underline">
+                官网(推广)
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">选购指南文章</h2>
+      <div class="space-y-3">
+        {guides.map((g) => (
+          <a href={`/articles/${g.id}/`} class="block p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50 no-underline transition-colors">
+            <div class="font-bold text-sm text-slate-900 mb-1">{g.data.title}</div>
+            <div class="text-xs text-slate-600">{g.data.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <FaqSection title="机场选购常见问题（FAQ）" faqs={recFaqs} />
+  </div>
+</BaseLayout>

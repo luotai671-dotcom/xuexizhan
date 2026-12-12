@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const all = await getCollection('articles');
+const desktopTutorials = all.filter((a) => a.data.category === 'Windows与macOS教程');
+const mobileLinuxTutorials = all.filter((a) => a.data.category === 'Linux与移动设备教程');
+const clientFaqTutorials = all.filter((a) => a.data.category === '代理客户端与常见问题');
+---
+
+<BaseLayout
+  title="全平台软件教程中心"
+  description="覆盖 Windows、macOS、Linux、Android、iOS 代理客户端安装与订阅更新排查的全平台软件教程。"
+>
+  <div class="space-y-6">
+    <section class="brand-card p-6">
+      <h1 class="text-2xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+        全平台软件与客户端教程中心
+      </h1>
+      <p class="text-sm text-slate-600 m-0 leading-relaxed">
+        涵盖桌面端（Windows / macOS / Linux）、移动端（iOS / Android / iPadOS）以及 Clash Verge Rev、Sing-box、Docker Desktop、Git、Bitwarden 等独立软件专栏，下方直接按场景阅读对应教程。
+      </p>
+    </section>
+
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">Windows 与 macOS 桌面端教程</h2>
+      <div class="space-y-3">
+        {desktopTutorials.map((art) => (
+          <a href={`/articles/${art.id}/`} class="block p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50 no-underline transition-colors">
+            <div class="font-bold text-sm text-slate-900 mb-1">{art.data.title}</div>
+            <div class="text-xs text-slate-600">{art.data.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">Linux 与移动设备教程</h2>
+      <div class="space-y-3">
+        {mobileLinuxTutorials.map((art) => (
+          <a href={`/articles/${art.id}/`} class="block p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50 no-underline transition-colors">
+            <div class="font-bold text-sm text-slate-900 mb-1">{art.data.title}</div>
+            <div class="text-xs text-slate-600">{art.data.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section id="clients" class="brand-card p-5 scroll-mt-20">
+      <h2 class="text-lg font-bold m-0 mb-3">代理客户端与常见问题排查</h2>
+      <div class="space-y-3">
+        {clientFaqTutorials.map((art) => (
+          <a href={`/articles/${art.id}/`} class="block p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50 no-underline transition-colors">
+            <div class="font-bold text-sm text-slate-900 mb-1">{art.data.title}</div>
+            <div class="text-xs text-slate-600">{art.data.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

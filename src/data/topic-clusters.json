@@ -1,0 +1,298 @@
+{
+  "pillars": [
+    {
+      "id": "P01",
+      "slug": "airport-recommend",
+      "name": "机场推荐与排行榜",
+      "title": "机场推荐与 23 家排行榜综合导航专题",
+      "pillarUrl": "/recommend/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": true,
+      "description": "汇总按预算分层（8-15元入门与18-30元中高端专线）的机场推荐方案，并结合固定排位规则与客观核验维度帮助新手避坑。",
+      "secondaryTopics": [
+        { "name": "23家机场固定排行榜", "url": "/ranking/" },
+        { "name": "新手购买避坑指南", "url": "/articles/airport-buying-guide/" },
+        { "name": "闪电鼠主推独立测评", "url": "/airport/shandianshu/" }
+      ]
+    },
+    {
+      "id": "P02",
+      "slug": "airport-reviews",
+      "name": "机场品牌独立测评",
+      "title": "23 家机场品牌独立测评与参数档案专题",
+      "pillarUrl": "/reviews/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": true,
+      "description": "每家服务商独立成篇，真实披露起步价、线路架构、协议支持、优惠码与未核实项，不虚构测速与节点数量。",
+      "secondaryTopics": [
+        { "name": "Rank #1 闪电鼠测评", "url": "/airport/shandianshu/" },
+        { "name": "Rank #2 大佬云测评", "url": "/airport/dalaoyun/" },
+        { "name": "榜单客观阅读方法", "url": "/articles/how-to-read-ranking/" }
+      ]
+    },
+    {
+      "id": "P03",
+      "slug": "airport-pricing",
+      "name": "机场价格与套餐",
+      "title": "机场价格体系、月付试错与流量倍率解析专题",
+      "pillarUrl": "/topics/airport-pricing/",
+      "isNewTopicPage": true,
+      "isProxyRelevant": true,
+      "description": "系统拆解 8 元至 30 元月付机场价格梯度、优惠码使用方法、流量倍率计算规则以及新手低成本试错采购路径。",
+      "secondaryTopics": [
+        { "name": "8-15元便宜机场指南", "url": "/articles/budget-airports-guide/" },
+        { "name": "高倍率节点与流量核算", "url": "/articles/traffic-multiplier-explained/" },
+        { "name": "闪电鼠 8元/月 + sd88 优惠", "url": "/airport/shandianshu/" }
+      ],
+      "faqs": [
+        {
+          "question": "机场价格从 8 元到 30 元不等，决定月付起步价差异的核心成本因素是什么？",
+          "answer": "跨境网络服务的定价主要由三部分刚性成本构成：第一是跨境传输段资源成本，采用国际以太网专线或私有出租专线的服务商比普通公网直连或单线中转机房具备更高的线路采购成本；第二是国内多线入口带宽与防御成本，一线城市多线动态接入机房的带宽单价远高于冷门单线机房；第三是落地节点质量与并发冗余度。预算控制在 8 至 15 元的入门档位通常通过控制单月基础流量配额与合理限制同时在线设备数，把专线体验带入低门槛区间。"
+        },
+        {
+          "question": "购买机场套餐时，为什么强调一定要看“流量倍率”和“重置周期”？",
+          "answer": "不少新手只关注套餐标称的月度总流量（例如 100GB 或 200GB），却忽略了节点名称后缀标注的倍率说明（如 0.5x、1x、2x 或 5x）。如果某条高频使用的冷门落地线路或昂贵专线被设置为 2 倍或 3 倍计费，那么实际消耗 10GB 数据就会从套餐余额中扣除 20GB 至 30GB 额度。此外还需核对套餐是“每月固定日期重置”还是“按购买日起每三十天循环重置”，以及未用完的流量是否支持结转，这样才能准确核算每吉字节的真实单价。"
+        },
+        {
+          "question": "新手第一次使用优惠码购买月付套餐，有哪些必须核对的账单细节？",
+          "answer": "在使用诸如 sd88 等公开优惠码下单前，建议在服务商官网结账页面重点核对三项信息：第一，确认优惠码属于“首月一次性折扣”还是“循环续费折扣”，并在点击支付前观察实付金额是否已经正确扣减；第二，确认套餐是否包含“新购首月流量即刻到账”以及支持的同时在线设备数上限，避免家庭电脑、手机和平板同时开启后触发账号封控；第三，优先选择按月付费方式完成首月本地宽带实测，切勿在未验证晚高峰连通性前直接购买高额年付大包。"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "slug": "iepl-iplc",
+      "name": "IEPL与IPLC线路技术",
+      "title": "IEPL 与 IPLC 跨境专线技术原理与选型专题",
+      "pillarUrl": "/topics/iepl-iplc/",
+      "isNewTopicPage": true,
+      "isProxyRelevant": true,
+      "description": "从底层传输架构对比 IEPL 国际以太网专线、IPLC 私有出租专线、BGP 多线中转与公网直连的技术差异及晚高峰表现。",
+      "secondaryTopics": [
+        { "name": "IEPL与IPLC核心区别", "url": "/articles/iepl-vs-iplc/" },
+        { "name": "BGP入口与内网专线架构", "url": "/articles/intranet-iepl-architecture/" },
+        { "name": "公网中转与直连路由对比", "url": "/articles/transit-vs-direct-lines/" }
+      ],
+      "faqs": [
+        {
+          "question": "IEPL 和 IPLC 在技术架构上到底有什么本质区别？普通用户怎么选？",
+          "answer": "IPLC（国际私有出租线路）属于传统点对点私有专线架构，物理与逻辑通道隔离度极高，但单线扩容与跨区域路由调整周期较长；IEPL（国际以太网专线）则基于现代以太网帧架构升级而来，既保留了跨境段绕过普通公网出口拥塞节点的专用传输优势，又支持更灵活的按需带宽弹性调度与多地入口汇聚。对于日常学习、文档检索与代码同步用户而言，两者在晚高峰抗丢包能力上均显著优于普通公网直连，日常选型更应关注入口城市与本地宽带的物理路由匹配。"
+        },
+        {
+          "question": "为什么同样标注 IEPL 专线，不同城市和不同宽带运营商的体感差异依然很大？",
+          "answer": "一条完整的代理链路分为“用户本地宽带到国内入口机房”和“国内入口机房到海外落地节点”两大段。IEPL 与 IPLC 专线主要解决的是第二段跨境出口拥塞与国际骨干网丢包问题；而第一段接入质量依然取决于用户所在省份、宽带运营商（电信、联通、移动或高校校园网）到入口机房之间的国内省际路由与互联互通情况。如果入口机房具备多线动态接入能力，就能自动匹配更短的国内路径，这也是部分混合内网专线服务商表现更平稳的原因。"
+        },
+        {
+          "question": "为什么本站坚持不把“公开标注 IEPL/IPLC”直接等同于“实测结果”？",
+          "answer": "服务商公开申报的线路类型属于架构属性说明，只能反映其宣称采用的传输通道类别，而真实使用体验还会受到单台服务器并发负载、晚高峰带宽超售比例、上游机房临时维护以及本地宽带策略调整的影响。本站恪守客观核验原则，在未完成跨地域、跨运营商长期连续测速前，绝不虚构峰值带宽、固定延迟数字或主观稳定性评分；建议访客在了解专线原理后，通过 8 元至 15 元单月最低套餐在本地环境实地检验三至七天后再作长期决策。"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "slug": "vless-protocols",
+      "name": "VLESS及代理协议",
+      "title": "VLESS 现代代理协议与 TLS/Reality 传输安全专题",
+      "pillarUrl": "/topics/vless-protocols/",
+      "isNewTopicPage": true,
+      "isProxyRelevant": true,
+      "description": "深入解析 VLESS 轻量化无状态协议、TLS 1.3 握手、XTLS-Vision 流控以及 23 家服务商协议兼容性指南。",
+      "secondaryTopics": [
+        { "name": "VLESS协议深度解析", "url": "/articles/vless-protocol-explained/" },
+        { "name": "TLS握手时间同步排查", "url": "/articles/desktop-time-sync-fix/" },
+        { "name": "Xray与sing-box协议生态", "url": "/articles/proxy-cores-comparison/" }
+      ],
+      "faqs": [
+        {
+          "question": "为什么现在主流机场与现代开源客户端都在全面转向 VLESS 协议？",
+          "answer": "早期协议往往在应用层内置了较重的对称加密与复杂头部验证逻辑，在手机端和低功耗路由器上容易带来较高的处理器占用与电量消耗，而且当内部加密流量再套入外层传输加密时容易出现多余的“双层加密拥塞”。VLESS 采用极简的无状态轻量设计，自身不重复做繁重的加解密计算，而是把传输安全完整交给标准的 TLS 1.3、XTLS-Vision 或 Reality 传输层，从而实现更高的并发吞吐、更低的设备发热与更好的现代客户端兼容性。"
+        },
+        {
+          "question": "使用 VLESS 协议时为什么对电脑和手机的系统时间要求特别严格？",
+          "answer": "由于 VLESS 依赖标准传输层安全协议（TLS 1.3 或 Reality）完成服务端身份校验与会话密钥协商，握手报文中的时间戳防重放机制对客户端与服务器之间的时钟偏差非常敏感，通常要求双方时间误差控制在六十至九十秒以内。如果电脑主板电池耗尽、双系统切换引发时区偏移，或者手机关闭了网络自动校准时间，就会直接触发证书校验失败或握手静默超时。排障时只需在系统日期与时间设置中开启自动同步并立即校时即可。"
+        },
+        {
+          "question": "还在使用停止维护的旧版 Clash 或老旧客户端，能正常使用 VLESS 节点吗？",
+          "answer": "绝大多数已停止更新的早期代理客户端无法解析现代 VLESS 传输参数（例如 Reality 公钥、ShortId 或 XTLS-Vision 流控标识），直接导入支持 VLESS 的机场订阅时，往往会出现节点列表为空、解析报错或者测速全红超时的现象。桌面端建议更换为基于 Mihomo 内核积极维护的 Clash Verge Rev 或通用架构的 sing-box；苹果移动设备建议使用主流应用商店正规支持现代协议的客户端，安卓设备推荐使用官方仓库发布的开源现代客户端。"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "slug": "vpn-networking",
+      "name": "VPN与网络技术",
+      "title": "VPN 原理、系统代理、TUN 虚拟网卡与延迟排查专题",
+      "pillarUrl": "/knowledge/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": true,
+      "description": "汇总网络知识库核心科普：代理与传统 VPN 的差异、延迟与丢包排查、软路由旁路由架构及真连接测速方法论。",
+      "secondaryTopics": [
+        { "name": "VPN与代理原理对比", "url": "/articles/vpn-vs-proxy-explained/" },
+        { "name": "URL-Test真连接测速", "url": "/articles/url-test-vs-tcp-ping/" },
+        { "name": "OpenWrt旁路由透明代理", "url": "/articles/openwrt-side-router-basics/" }
+      ]
+    },
+    {
+      "id": "P07",
+      "slug": "proxy-clients",
+      "name": "Clash及sing-box客户端",
+      "title": "Clash Verge Rev、Mihomo 与 sing-box 全平台客户端专题",
+      "pillarUrl": "/topics/proxy-clients/",
+      "isNewTopicPage": true,
+      "isProxyRelevant": true,
+      "description": "聚焦现代开源代理客户端的安装、订阅导入、覆写脚本、二进制规则集与全平台故障排查，拒绝来路不明的修改版软件。",
+      "secondaryTopics": [
+        { "name": "Clash Verge Rev 独立专栏", "url": "/software/clash-verge-rev/" },
+        { "name": "Clash.Meta (Mihomo) 专栏", "url": "/software/clash-meta/" },
+        { "name": "sing-box 通用平台专栏", "url": "/software/sing-box/" }
+      ],
+      "faqs": [
+        {
+          "question": "Clash Verge Rev 与 sing-box 两款开源代理工具应该如何选择？",
+          "answer": "Clash Verge Rev 基于 Tauri 框架构建，内置活跃维护的 Mihomo（原 Clash.Meta）内核，拥有直观友好的桌面图形界面、一键安装服务模式、UWP 回环豁免工具以及便捷的全局覆写脚本功能，非常契合 Windows、macOS 与 Linux 桌面日常主力使用。而 sing-box 则以统一 JSON 配置格式与极低内存占用著称，原生跨足桌面端、iOS、Android 与 OpenWrt 嵌入式路由器。普通桌面用户推荐优先从 Clash Verge Rev 起步，进阶跨端统一用户可选用 sing-box。"
+        },
+        {
+          "question": "为什么客户端里节点测速只有几十毫秒，但浏览器依然打不开网页？",
+          "answer": "这通常是把“端口连通性测试”误当成了“真实代理可用性”，或者浏览器内置安全解析干扰了本地分流。部分客户端默认测速仅测试本地到国内入口服务器的三次握手耗时，只要国内入口在线就会显示极低延迟；但真正影响网页加载的是跨境段连通性与落地节点解析。建议在客户端设置中把测速接口切换为标准的真连接测试地址，同时关闭 Chrome 或 Edge 设置中的“使用安全 DNS”选项，让全部域名解析交由代理内核统一处理。"
+        },
+        {
+          "question": "订阅链接导入客户端时提示网络超时或格式错误，最快的排查顺序是什么？",
+          "answer": "遇到机场订阅更新失败时，建议按三步依次排查：首先，检查当前客户端是否不小心勾选了“通过代理更新订阅”，当旧节点已经过期或断连时，软件会尝试走失效节点去拉取新订阅从而死锁，应暂时切回直连更新；其次，登录机场官网用户中心核对复制的是否为对应内核的专用订阅地址（例如部分机场提供通用链接、Clash 专用链接与 sing-box 专用链接）；最后，检查本地电脑系统时间是否准确以及是否误开了旧版系统的手动代理残留。"
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "slug": "windows-tutorials",
+      "name": "Windows软件教程",
+      "title": "Windows 软件配置、网络排障与七大专题中心",
+      "pillarUrl": "/software/windows/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": true,
+      "description": "覆盖 Windows 10/11 七大独立专题（故障排查、安装卸载、网络代理、系统优化、驱动兼容、安全隐私、效率工作流）及 29 篇深度长文。",
+      "secondaryTopics": [
+        { "name": "Windows 网络与代理配置", "url": "/software/windows/network-proxy/" },
+        { "name": "Windows 常见问题与排障", "url": "/software/windows/troubleshooting/" },
+        { "name": "Windows 驱动与兼容性", "url": "/software/windows/drivers-compatibility/" }
+      ]
+    },
+    {
+      "id": "P09",
+      "slug": "macos-tutorials",
+      "name": "macOS软件教程",
+      "title": "macOS 软件安装、Homebrew 与代理配置专题",
+      "pillarUrl": "/software/macos/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": true,
+      "description": "面向 Apple Silicon（M 系列）与 Intel Mac 用户，覆盖权限设置、Homebrew 包管理、终端环境变量代理与客户端配置。",
+      "secondaryTopics": [
+        { "name": "macOS 代理配置与权限指南", "url": "/articles/macos-client-setup/" },
+        { "name": "Homebrew 包管理器专栏", "url": "/software/homebrew/" },
+        { "name": "终端环境变量代理配置", "url": "/articles/ai-cli-proxy-setup/" }
+      ]
+    },
+    {
+      "id": "P10",
+      "slug": "linux-tutorials",
+      "name": "Linux软件教程",
+      "title": "Linux 发行版运维、Docker 与代理守护进程专题",
+      "pillarUrl": "/software/linux/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": true,
+      "description": "面向 Ubuntu、Debian 与 Arch Linux 用户，涵盖 systemd 服务管理、sing-box/Mihomo 命令行部署与 Docker 网络配置。",
+      "secondaryTopics": [
+        { "name": "Linux命令行代理与内核部署", "url": "/articles/linux-cli-proxy-guide/" },
+        { "name": "sing-box Linux 服务端部署", "url": "/software/article/sing-box-linux-server/" },
+        { "name": "Docker Desktop 专栏", "url": "/software/docker-desktop/" }
+      ]
+    },
+    {
+      "id": "P11",
+      "slug": "mobile-tutorials",
+      "name": "iOS与Android教程",
+      "title": "iOS、Android 与 iPadOS 移动设备代理及应用安全专题",
+      "pillarUrl": "/topics/mobile-tutorials/",
+      "isNewTopicPage": true,
+      "isProxyRelevant": true,
+      "description": "统筹移动端三大系统专题，讲解苹果商店账号安全、Shadowrocket/v2rayNG 等客户端配置、安卓后台保活与平板效率办公。",
+      "secondaryTopics": [
+        { "name": "iOS 专题主页", "url": "/software/ios/" },
+        { "name": "Android 专题主页", "url": "/software/android/" },
+        { "name": "移动端客户端实战教程", "url": "/articles/mobile-ios-android-guide/" }
+      ],
+      "faqs": [
+        {
+          "question": "在 iPhone 或 iPad 上使用代理客户端，为什么经常提醒不要使用陌生人共享的 Apple ID？",
+          "answer": "苹果设备的 iCloud 与应用商店权限边界非常严谨，如果在系统设置里的“iCloud”登录了他人提供的共享账号，对方不仅可能直接读取您同步的照片、通讯录与备忘录，甚至可以通过“查找我的设备”功能远程锁定整台手机并索要解锁费用。哪怕是在极少数情况下需要切换区服下载工具，也仅允许在 App Store 商店右上角短暂切换商店账号并及时退出，绝不能在系统设置顶部的 iCloud 账户栏登录来路不明的共享账号，更推荐自己注册独立合规区服账号。"
+        },
+        {
+          "question": "安卓手机开启代理软件后，为什么锁屏几分钟就会自动断连？",
+          "answer": "绝大多数国产定制安卓系统（如澎湃、ColorOS、OriginOS 等）为了延长续航，会在设备锁屏或应用退到后台几分钟后强行清理后台进程或限制网络唤醒权限。要让代理客户端持续稳定运行，需要在手机“应用管理”中为客户端手动开启“允许后台高耗电 / 无限制电池优化”与“允许自启动”，同时在最近任务多窗口界面将该应用向下滑动锁定，并在客户端内启用常驻通知栏保活标识，这样才不会在切换应用或锁屏时中断长连接。"
+        },
+        {
+          "question": "移动端需要像电脑一样安装 Clash Verge Rev 吗？iOS 和 Android 分别用什么工具？",
+          "answer": "不需要，也不存在官方移动版 Clash Verge Rev（该软件仅支持 Windows、macOS 与 Linux 三大桌面平台）。苹果 iOS 与 iPadOS 用户通常从正规应用商店获取支持现代协议的原生客户端（如 Shadowrocket 或兼容 sing-box 的客户端），而安卓用户则应前往开源项目官方 GitHub 发布页下载 v2rayNG、sing-box for Android 或 Clash Meta for Android，并留意核对安装包数字签名或校验指纹，避免从不明网盘或非官方搜索站下载已被篡改的第三方包。"
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "slug": "ai-tools-directory",
+      "name": "AI工具大全",
+      "title": "38 款主流 AI 工具全分类导航与官方资料大全",
+      "pillarUrl": "/ai-tools/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": false,
+      "description": "按 AI 对话、AI 编程、AI 绘画、AI 视频、AI 办公与自动化工作流等维度收录 38 款真实可用的主流 AI 工具及独立实操档案。",
+      "secondaryTopics": [
+        { "name": "2026 主流 AI 工具选型指南", "url": "/articles/ai-tools-directory-2026/" },
+        { "name": "AI 工具实战工作流专题", "url": "/topics/ai-workflows/" },
+        { "name": "Cursor 编程助手教程", "url": "/ai-tools/cursor/" }
+      ]
+    },
+    {
+      "id": "P13",
+      "slug": "ai-workflows",
+      "name": "AI工具实战教程",
+      "title": "AI 对话、编程助手与自动化工作流实战专题",
+      "pillarUrl": "/topics/ai-workflows/",
+      "isNewTopicPage": true,
+      "isProxyRelevant": false,
+      "description": "聚焦 ChatGPT、Claude、DeepSeek、Cursor、NotebookLM 与 n8n/Dify 工作流编排的落地实战，以及跨境访问时的低风控网络排查。",
+      "secondaryTopics": [
+        { "name": "GitHub Copilot 实战指南", "url": "/ai-tools/github-copilot/" },
+        { "name": "AI 访问超时与风控排查", "url": "/articles/ai-access-troubleshooting/" },
+        { "name": "全部 38 款 AI 工具教程", "url": "/ai-tools/" }
+      ],
+      "faqs": [
+        {
+          "question": "日常工作和学习需要同时使用多少款 AI 工具？怎么组合性价比最高？",
+          "answer": "绝大多数普通用户与开发者并不需要同时开通七八个高价订阅，采用“通用对话 + 垂直主力 + 知识库”的三件套组合通常性价比最高：通用逻辑推理与多模态对话可在 ChatGPT、Claude 或免费友好的 DeepSeek、Kimi 中任选一到两款；软件工程人员把主要订阅预算投入 Cursor、Windsurf 或 GitHub Copilot 能带来最高产出比；文档梳理与文献对照则免费使用 NotebookLM。确定工作流后再按需接入自动化编排工具，避免盲目叠卡浪费。"
+        },
+        {
+          "question": "为什么使用海外 AI 编程或对话工具时经常遇到“访问被拒绝”或要求反复人机验证？",
+          "answer": "主流海外模型平台（如 Claude 与 ChatGPT）的风控系统会综合评估当前出口节点的 IP 声誉、同 IP 下并发用户密度以及请求地区的合规支持列表。当大量用户集中使用同一个公共免费代理出口或被频繁触发并发请求的共享节点时，平台就会临时下发人机验证拦截甚至限制会话访问。遇到此类情况时，应避免使用来路不明的免费节点，并在代理客户端中为人工智能服务域名配置单独的策略组，锁定在官网支持地区且延迟稳定的低并发专线节点。"
+        },
+        {
+          "question": "新手如何系统学习提示词工程与自动化工作流（如 Dify、n8n、Coze）？",
+          "answer": "建议从单个明确高频痛点切入，不要一开始就搭建过于庞大复杂的全自动流程。第一步先在日常对话工具中总结出一套结构化的提问模板（明确角色设定、输入上下文、约束边界与输出格式）；第二步将稳定有效的提示词封装为知识库助手或独立应用；第三步当出现跨软件定时搬运数据需求时，再使用 n8n 或 Dify 把表单接收、大模型摘要与消息推送串联起来。每一步都以小步快跑验证可用性，遇到接口超时时再检查本地代理与环境变量配置。"
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "slug": "all-platform-software",
+      "name": "全平台软件使用教程",
+      "title": "全平台软件教程与九大独立软件专栏总览专题",
+      "pillarUrl": "/software/",
+      "isNewTopicPage": false,
+      "isProxyRelevant": false,
+      "description": "坚持“一软件一专栏”原则，将 Bitwarden、Clash Verge Rev、sing-box、Docker Desktop、Git、Homebrew、Obsidian 与 LocalSend 严格分栏。",
+      "secondaryTopics": [
+        { "name": "Bitwarden 密码管理专栏", "url": "/software/bitwarden/" },
+        { "name": "Git 版本控制专栏", "url": "/software/git/" },
+        { "name": "Obsidian 知识库专栏", "url": "/software/obsidian/" }
+      ]
+    }
+  ]
+}

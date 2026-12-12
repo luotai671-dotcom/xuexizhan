@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/siteData';
+---
+
+<BaseLayout
+  title="免责声明"
+  description="机场学习站（jichangxxz.homes）免责声明：技术科普定位、资料时效性边界、商业推广关系披露及合规使用提示。"
+>
+  <article class="brand-card p-6 md:p-8 article-prose">
+    <h1 class="text-2xl font-extrabold m-0 mb-3" style="color: var(--color-text-main);">
+      免责声明（{SITE_INFO.name}）
+    </h1>
+    <p>最近更新日期：{SITE_INFO.lastUpdated}</p>
+
+    <h2>一、内容定位与合规使用</h2>
+    <p>
+      <strong>{SITE_INFO.name}</strong>（<code>{SITE_INFO.domain}</code>）所发布的网络架构科普、协议解析、AI 工具教程与全平台软件配置指南，仅用于合法合规的计算机网络技术学习、科研开发效率提升与信息整理参考。请读者严格遵守所在地法律法规。
+    </p>
+
+    <h2>二、客观核验与数据边界</h2>
+    <p>
+      本站收录的 23 家机场基础参数（起步价、线路类型、协议、优惠码）均源自建站初始资料库并标注“最后核实时间”。由于第三方服务商的套餐定价、节点分布与服务状态可能随时发生动态调整，本站不对任何未核实条目（如明确标注“待核实”的项目）或第三方服务商后续的商业运营变更承担担保责任。
+    </p>
+
+    <h2>三、商业推广关系披露</h2>
+    <p>
+      站内部分指向外部服务商的入口含有推广邀请参数，且统一标注商业推广关系并附带 <code>rel="nofollow sponsored noopener noreferrer"</code> 属性。商业返佣不影响本站排位锁定规则与客观资料披露。
+    </p>
+  </article>
+</BaseLayout>

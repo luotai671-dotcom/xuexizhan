@@ -1,0 +1,187 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import {
+  ALL_PILLARS,
+  resolveArticleCluster,
+  resolveSoftwareCluster,
+  resolveAiToolCluster,
+} from '../../lib/topicClusters';
+import { SITE_INFO } from '../../lib/siteData';
+
+export async function getStaticPaths() {
+  return ALL_PILLARS.filter((p) => p.isNewTopicPage).map((pillar) => ({
+    params: { slug: pillar.slug },
+    props: { pillar },
+  }));
+}
+
+const { pillar } = Astro.props;
+const allArticles = await getCollection('articles');
+const allSwArticles = await getCollection('softwareArticles');
+const allAiTools = await getCollection('aiTools');
+
+const clusteredArticles = allArticles.filter(
+  (a) => resolveArticleCluster(a.id, a.data.category).pillar.id === pillar.id
+);
+const clusteredSw = allSwArticles.filter(
+  (s) => resolveSoftwareCluster(s.id, s.data.columnSlug, s.data.os).pillar.id === pillar.id
+);
+const clusteredAi =
+  pillar.id === 'P13'
+    ? allAiTools.filter((t) => resolveAiToolCluster(t.data.category).pillar.id === 'P13').slice(0, 12)
+    : [];
+
+const canonicalUrl = `${SITE_INFO.domain}${pillar.pillarUrl}`;
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_INFO.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '主题集群', item: `${SITE_INFO.domain}/topics/` },
+    { '@type': 'ListItem', position: 3, name: pillar.name, item: canonicalUrl },
+  ],
+};
+
+const faqSchema =
+  pillar.faqs && pillar.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: pillar.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      }
+    : null;
+
+const schemas = faqSchema ? [breadcrumbSchema, faqSchema] : [breadcrumbSchema];
+---
+
+<BaseLayout title={`${pillar.title} | 机场学习站`} description={pillar.description} jsonLd={schemas}>
+  <div class="space-y-6">
+    <section class="brand-card p-6">
+      <nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-3 flex flex-wrap items-center gap-1.5">
+        <a href="/" class="hover:text-teal-700 no-underline text-slate-600">首页</a>
+        <span>/</span>
+        <a href="/topics/" class="hover:text-teal-700 no-underline text-slate-600">主题集群</a>
+        <span>/</span>
+        <span class="text-slate-800 font-medium">{pillar.name}</span>
+      </nav>
+      <div class="text-xs font-semibold text-teal-700 mb-1">一级主题主页面 · {pillar.id}</div>
+      <h1 class="text-2xl md:text-3xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+        {pillar.title}
+      </h1>
+      <p class="text-sm text-slate-600 m-0 leading-relaxed">{pillar.description}</p>
+    </section>
+
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">二级专题与核心入口</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {pillar.secondaryTopics.map((st) => (
+          <a
+            href={st.url}
+            class="p-3.5 rounded-xl border bg-slate-50/80 hover:bg-teal-50 no-underline block transition-colors"
+            style="border-color: var(--color-border);"
+          >
+            <div class="text-sm font-bold text-slate-900 mb-1">{st.name}</div>
+            <div class="text-xs text-teal-700 font-semibold">进入专题 →</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    {clusteredArticles.length > 0 && (
+      <section class="brand-card p-5">
+        <h2 class="text-lg font-bold m-0 mb-3">本主题集群深度文章（{clusteredArticles.length} 篇）</h2>
+        <div class="space-y-3">
+          {clusteredArticles.map((art) => (
+            <a
+              href={`/articles/${art.id}/`}
+              class="block p-4 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline transition-colors"
+              style="border-color: var(--color-border);"
+            >
+              <div class="text-[11px] text-teal-700 font-semibold mb-1">
+                {art.data.category} · 更新：{art.data.updatedAt}
+              </div>
+              <div class="text-base font-bold text-slate-900 mb-1">{art.data.title}</div>
+              <p class="text-xs text-slate-600 m-0">{art.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {clusteredSw.length > 0 && (
+      <section class="brand-card p-5">
+        <h2 class="text-lg font-bold m-0 mb-3">相关软件与客户端教程（{clusteredSw.length} 篇）</h2>
+        <div class="space-y-3">
+          {clusteredSw.map((art) => (
+            <a
+              href={`/software/article/${art.id}/`}
+              class="block p-4 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline transition-colors"
+              style="border-color: var(--color-border);"
+            >
+              <div class="text-[11px] text-teal-700 font-semibold mb-1">
+                {art.data.topic} · {art.data.os} · 更新：{art.data.updatedAt}
+              </div>
+              <div class="text-base font-bold text-slate-900 mb-1">{art.data.title}</div>
+              <p class="text-xs text-slate-600 m-0">{art.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {clusteredAi.length > 0 && (
+      <section class="brand-card p-5">
+        <h2 class="text-lg font-bold m-0 mb-3">AI 编程与工作流工具实战档案（{clusteredAi.length} 款）</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {clusteredAi.map((tool) => (
+            <a
+              href={`/ai-tools/${tool.data.toolSlug}/`}
+              class="p-3.5 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline block transition-colors"
+              style="border-color: var(--color-border);"
+            >
+              <div class="text-sm font-bold text-slate-900 mb-1">{tool.data.name}</div>
+              <div class="text-xs text-slate-600 line-clamp-2">{tool.data.summary}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {pillar.isProxyRelevant && (
+      <section class="brand-card p-5 bg-teal-50/40 border-teal-200">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-teal-800 mb-1">相关品牌测评入口 · 商业推广披露</div>
+            <h2 class="text-base font-bold text-slate-900 m-0 mb-1">闪电鼠机场独立测评（Rank #1 主推）</h2>
+            <p class="text-xs text-slate-600 m-0">
+              8元/月起步 · IEPL+内网专线 · VLESS 协议 · 优惠码 sd88。点击查看客观参数档案或通过 302 隔离入口访问官网。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="/airport/shandianshu/" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-teal-800 border border-teal-300 no-underline hover:bg-teal-50">
+              查看闪电鼠独立测评
+            </a>
+            <a
+              href="/go/shandianshu/"
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              class="px-3.5 py-2 rounded-lg text-xs font-bold bg-teal-700 text-white no-underline hover:bg-teal-800"
+            >
+              查看套餐及优惠（商业推广）
+            </a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {pillar.faqs && pillar.faqs.length > 0 && (
+      <FaqSection faqs={pillar.faqs} title={`${pillar.name} 常见问题解答（FAQ）`} />
+    )}
+  </div>
+</BaseLayout>

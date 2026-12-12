@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import topicFaqs from '../../data/topic-faqs.json';
+
+const all = await getCollection('articles');
+const lineArticles = all.filter((a) => a.data.category === 'IEPL/IPLC线路知识');
+const protocolArticles = all.filter((a) => a.data.category === 'VPN与代理协议');
+const knowFaqs = topicFaqs.knowledge;
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: knowFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="网络知识与协议原理科普"
+  description="系统科普 IEPL、IPLC 专线传输、内网中转架构、VLESS 协议与 VPN/TUN 模式工作机制。"
+  jsonLd={faqSchema}
+>
+  <div class="space-y-6">
+    <section class="brand-card p-6">
+      <h1 class="text-2xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+        网络线路与代理协议知识库
+      </h1>
+      <p class="text-sm text-slate-600 m-0 leading-relaxed">
+        用通俗工程视角拆解跨境网络传输底层逻辑，帮助用户看懂 IEPL、IPLC、VLESS、TUN 模式与开源代理内核。
+      </p>
+    </section>
+
+    <section id="lines" class="brand-card p-5 scroll-mt-20">
+      <h2 class="text-lg font-bold m-0 mb-3">IEPL / IPLC 专线与传输架构</h2>
+      <div class="space-y-3">
+        {lineArticles.map((art) => (
+          <a href={`/articles/${art.id}/`} class="block p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50 no-underline transition-colors">
+            <div class="font-bold text-sm text-slate-900 mb-1">{art.data.title}</div>
+            <div class="text-xs text-slate-600">{art.data.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section id="vless" class="brand-card p-5 scroll-mt-20">
+      <h2 id="vpn" class="text-lg font-bold m-0 mb-3 scroll-mt-20">VLESS 协议与 VPN 技术对比</h2>
+      <div class="space-y-3">
+        {protocolArticles.map((art) => (
+          <a href={`/articles/${art.id}/`} class="block p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50 no-underline transition-colors">
+            <div class="font-bold text-sm text-slate-900 mb-1">{art.data.title}</div>
+            <div class="text-xs text-slate-600">{art.data.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <FaqSection title="网络知识常见问题（FAQ）" faqs={knowFaqs} />
+  </div>
+</BaseLayout>

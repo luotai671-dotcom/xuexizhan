@@ -1,0 +1,325 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import { ALL_PILLARS } from '../../lib/topicClusters';
+import { getRankedAirports, SITE_INFO } from '../../lib/siteData';
+
+export async function getStaticPaths() {
+  const ranked = getRankedAirports();
+  const airportEntries = await getCollection('airports');
+  const entryMap = new Map(airportEntries.map((e) => [e.data.airportSlug, e]));
+
+  return ranked.map((airport) => ({
+    params: { slug: airport.slug },
+    props: {
+      airport,
+      entry: entryMap.get(airport.slug) ?? null,
+      allRanked: ranked,
+    },
+  }));
+}
+
+const { airport, entry, allRanked } = Astro.props;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+
+const prevAirport = allRanked.find((a) => a.rank === airport.rank - 1);
+const nextAirport = allRanked.find((a) => a.rank === airport.rank + 1);
+const reviewPillar = ALL_PILLARS.find((p) => p.id === 'P02')!;
+
+const faqSchema =
+  entry && entry.data.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: entry.data.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : null;
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: `${airport.name}（跨境网络加速服务）`,
+  applicationCategory: 'NetworkingApplication',
+  operatingSystem: 'Windows, macOS, Linux, iOS, Android',
+  description: airport.summary,
+  url: `${SITE_INFO.domain}${airport.reviewPath}`,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_INFO.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '机场测评', item: `${SITE_INFO.domain}/reviews/` },
+    { '@type': 'ListItem', position: 3, name: airport.name, item: `${SITE_INFO.domain}${airport.reviewPath}` },
+  ],
+};
+
+const schemas = faqSchema ? [breadcrumbSchema, productSchema, faqSchema] : [breadcrumbSchema, productSchema];
+---
+
+<BaseLayout
+  title={entry ? entry.data.title : `${airport.name} 独立测评与参数档案`}
+  description={entry ? entry.data.description : airport.summary}
+  jsonLd={schemas}
+>
+  <article class="space-y-6">
+    <!-- 顶部品牌档案卡 -->
+    <section class="brand-card p-6">
+      <nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-4 flex flex-wrap items-center gap-1.5">
+        <a href="/" class="hover:text-teal-700 no-underline text-slate-600">首页</a>
+        <span>/</span>
+        <a href="/reviews/" class="hover:text-teal-700 no-underline text-slate-600">机场测评</a>
+        <span>/</span>
+        <span class="text-slate-800 font-medium">{airport.name}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-700 text-white">
+            Rank #{airport.rank}
+          </span>
+          {airport.featured && (
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+              本站主推品牌
+            </span>
+          )}
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+            {airport.tier}
+          </span>
+        </div>
+        <span class="text-xs text-slate-500">最后核实时间：{airport.lastVerified}</span>
+      </div>
+
+      <h1 class="text-2xl md:text-3xl font-extrabold m-0 mb-3" style="color: var(--color-text-main);">
+        {airport.name} 独立测评与资料档案
+      </h1>
+      <p class="text-sm text-slate-700 leading-relaxed m-0 mb-5">
+        {airport.summary}
+      </p>
+
+      <!-- 核心参数矩阵 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 text-xs">
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">起步价格</div>
+          <div class="text-base font-extrabold text-teal-800 mt-1">{airport.startingPrice}</div>
+        </div>
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">线路架构</div>
+          <div class="text-sm font-bold text-slate-900 mt-1">{airport.lineType}</div>
+        </div>
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">协议支持</div>
+          <div class="text-sm font-bold text-slate-900 mt-1">{airport.protocol}</div>
+        </div>
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">专属优惠码</div>
+          <div class="text-sm font-bold text-amber-700 mt-1">{airport.coupon}</div>
+        </div>
+      </div>
+
+      <!-- 商业推广入口 -->
+      <div class="p-4 rounded-xl border bg-teal-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color: var(--color-hover-border);">
+        <div class="text-xs text-slate-700 leading-relaxed">
+          <strong class="text-teal-900">商业推广入口声明：</strong>
+          点击右侧按钮将通过本站白名单 <code>{airport.goPath}</code> 跳转至 {airport.name} 官网（已保留邀请码 <code>{airport.inviteCode}</code>）。本站可能从中获得推广返佣，但不影响客观资料核验。
+        </div>
+        <a
+          href={airport.goPath}
+          rel="nofollow sponsored noopener noreferrer"
+          target="_blank"
+          class="brand-btn-primary shrink-0 px-5 py-2.5 text-sm text-center no-underline"
+        >
+          前往 {airport.name} 官网
+        </a>
+      </div>
+    </section>
+
+    <!-- 标准化资料核验表 -->
+    <section class="brand-card p-6">
+      <h2 class="text-lg font-bold m-0 mb-3" style="color: var(--color-text-main);">
+        基础资料与核验信息表
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <tbody>
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <th class="py-2.5 px-3 bg-slate-50 w-36 font-semibold text-slate-700">品牌名称</th>
+              <td class="py-2.5 px-3 text-slate-900">{airport.name}（标识：<code>{airport.slug}</code>）</td>
+            </tr>
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <th class="py-2.5 px-3 bg-slate-50 font-semibold text-slate-700">价格与套餐</th>
+              <td class="py-2.5 px-3 text-slate-900">公开起步价 {airport.startingPrice}；建议新手优先体验月付周期，具体流量与设备上限以官网购买页实时条款为准。</td>
+            </tr>
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <th class="py-2.5 px-3 bg-slate-50 font-semibold text-slate-700">线路说明</th>
+              <td class="py-2.5 px-3 text-slate-900">
+                {airport.lineType}
+                {!airport.lineVerified && (
+                  <span class="ml-2 text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                    尚未完成线路实测核验，请以官方最新公告为准
+                  </span>
+                )}
+              </td>
+            </tr>
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <th class="py-2.5 px-3 bg-slate-50 font-semibold text-slate-700">协议说明</th>
+              <td class="py-2.5 px-3 text-slate-900">{airport.protocol}（适配 Clash Verge Rev / v2rayN / Shadowrocket / sing-box 等现代内核）</td>
+            </tr>
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <th class="py-2.5 px-3 bg-slate-50 font-semibold text-slate-700">优惠码 / 邀请码</th>
+              <td class="py-2.5 px-3 text-slate-900">
+                优惠码：<code>{airport.coupon}</code> · 邀请码：<code>{airport.inviteCode}</code>
+              </td>
+            </tr>
+            <tr class="border-b" style="border-color: var(--color-border);">
+              <th class="py-2.5 px-3 bg-slate-50 font-semibold text-slate-700">资料来源</th>
+              <td class="py-2.5 px-3 text-slate-700">机场学习站初始登记资料库与公开申报参数，未虚构测速与节点数量。</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 px-3 bg-slate-50 font-semibold text-slate-700">最后核实时间</th>
+              <td class="py-2.5 px-3 text-slate-700">{airport.lastVerified}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 独立测评摘要 -->
+    {entry && (
+      <section class="brand-card p-6">
+        <h2 class="text-lg font-bold m-0 mb-3" style="color: var(--color-text-main);">独立测评摘要</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-teal-50/50 border border-teal-200/70">
+            <h3 class="text-sm font-bold text-teal-900 m-0 mb-2">核心特点</h3>
+            <ul class="space-y-1.5 pl-4 m-0 text-slate-700">
+              {entry.data.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+            <h3 class="text-sm font-bold text-slate-900 m-0 mb-2">适用人群</h3>
+            <ul class="space-y-1.5 pl-4 m-0 text-slate-700">
+              {entry.data.suitableFor.map((s) => <li>{s}</li>)}
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/70">
+            <h3 class="text-sm font-bold text-amber-900 m-0 mb-2">注意事项</h3>
+            <ul class="space-y-1.5 pl-4 m-0 text-slate-700">
+              {entry.data.cautions.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 深度测评正文 -->
+    {Content && (
+      <section class="brand-card p-6 md:p-8">
+        <div class="article-prose">
+          <Content />
+        </div>
+      </section>
+    )}
+
+    {airport.slug === 'shandianshu' && (
+      <section class="brand-card p-6 bg-teal-50/30 border-teal-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-lg font-bold m-0 text-slate-900">闪电鼠注册购买与客户端配置快速路径</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+            商业推广关系披露 · 优惠码 sd88
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 mb-4">
+          <div class="p-4 rounded-xl bg-white border" style="border-color: var(--color-border);">
+            <div class="font-bold text-slate-900 mb-1.5">1. 注册与月付购买流程</div>
+            <ol class="m-0 pl-4 space-y-1 leading-relaxed">
+              <li>点击下方 302 隔离推广入口前往闪电鼠官网（自动保留邀请码 <code>m28TvPVX</code>）。</li>
+              <li>使用常用邮箱注册并核对“8元/月”入门套餐配额与最新价格（购买前核实有效性）。</li>
+              <li>结算页输入优惠码 <code>sd88</code> 验证折扣后，建议首月单月购买试测本地宽带表现。</li>
+            </ol>
+          </div>
+          <div class="p-4 rounded-xl bg-white border" style="border-color: var(--color-border);">
+            <div class="font-bold text-slate-900 mb-1.5">2. 客户端导入与协议配置</div>
+            <p class="m-0 mb-2 leading-relaxed">
+              闪电鼠支持现代轻量化 <strong>VLESS</strong> 协议，请搭配活跃维护的开源客户端导入订阅：
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <a href="/software/clash-verge-rev/" class="px-2.5 py-1 rounded bg-slate-50 border text-teal-800 font-semibold no-underline hover:bg-teal-50">Clash Verge Rev 专栏</a>
+              <a href="/software/sing-box/" class="px-2.5 py-1 rounded bg-slate-50 border text-teal-800 font-semibold no-underline hover:bg-teal-50">sing-box 专栏</a>
+              <a href="/software/windows/network-proxy/" class="px-2.5 py-1 rounded bg-slate-50 border text-teal-800 font-semibold no-underline hover:bg-teal-50">Windows 代理配置</a>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="/go/shandianshu/"
+            target="_blank"
+            rel="nofollow sponsored noopener noreferrer"
+            class="px-5 py-2.5 rounded-lg text-sm font-bold text-white no-underline hover:opacity-90"
+            style="background-color: var(--color-brand-primary);"
+          >
+            前往闪电鼠官网（商业推广 · 优惠码 sd88） →
+          </a>
+          <a href="/articles/airport-buying-guide/" class="text-xs font-semibold text-teal-700 hover:underline no-underline">
+            先阅读新手机场购买避坑指南 →
+          </a>
+        </div>
+      </section>
+    )}
+
+    <TopicClusterLinks
+      pillar={reviewPillar}
+      extraTopicLink={{ name: '机场推荐与排行榜', url: '/recommend/' }}
+      relatedArticles={[
+        { title: '2026 新手机场购买指南：从预算定位到安全核验全流程', url: '/articles/airport-buying-guide/', meta: '机场推荐专题' },
+        { title: 'IEPL与IPLC专线有什么区别？原理、适用场景与成本对比', url: '/articles/iepl-vs-iplc/', meta: '线路技术专题' },
+        { title: 'VLESS 协议原理解析：为什么主流机场与现代内核都在转向 VLESS', url: '/articles/vless-protocol-explained/', meta: '代理协议专题' },
+        { title: '如何客观阅读机场排行榜与评估稳定指标', url: '/articles/how-to-read-ranking/', meta: '榜单方法论' },
+      ]}
+    />
+
+    <!-- 常见问题 FAQ -->
+    {entry && entry.data.faqs.length > 0 && (
+      <section class="brand-card p-6">
+        <h2 class="text-lg font-bold m-0 mb-4" style="color: var(--color-text-main);">
+          {airport.name} 常见问题（FAQ）
+        </h2>
+        <div class="space-y-3">
+          {entry.data.faqs.map((faq) => (
+            <div class="p-4 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+              <h3 class="text-sm font-bold text-slate-900 m-0 mb-1.5">Q：{faq.question}</h3>
+              <p class="text-xs text-slate-600 m-0 leading-relaxed">A：{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- 相邻排位导航 -->
+    <nav class="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="相邻机场测评">
+      {prevAirport ? (
+        <a href={prevAirport.reviewPath} class="brand-card brand-card-interactive p-4 no-underline block">
+          <div class="text-xs text-slate-500 mb-1">← 上一位排位（Rank #{prevAirport.rank}）</div>
+          <div class="font-bold text-slate-900">{prevAirport.name}（{prevAirport.startingPrice}）</div>
+        </a>
+      ) : (
+        <div />
+      )}
+      {nextAirport && (
+        <a href={nextAirport.reviewPath} class="brand-card brand-card-interactive p-4 no-underline block text-right">
+          <div class="text-xs text-slate-500 mb-1">下一位排位（Rank #{nextAirport.rank}） →</div>
+          <div class="font-bold text-slate-900">{nextAirport.name}（{nextAirport.startingPrice}）</div>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>

@@ -1,0 +1,189 @@
+---
+import { SITE_INFO } from '../lib/siteData';
+
+const currentYear = new Date().getFullYear();
+
+const coreChannels = [
+  { label: '首页', href: '/' },
+  { label: '23家机场推荐', href: '/recommend/' },
+  { label: '机场排行榜', href: '/ranking/' },
+  { label: '机场测评库', href: '/reviews/' },
+  { label: '热门搜索', href: '/hot-search/' },
+  { label: 'AI工具大全', href: '/ai-tools/' },
+  { label: '软件教程', href: '/software/' },
+  { label: '网络技术', href: '/knowledge/' },
+  { label: '关于本站', href: '/about/' },
+];
+
+const topicGuides = [
+  { label: '机场推荐指南', href: '/articles/airport-buying-guide/' },
+  { label: '机场深度测评', href: '/reviews/' },
+  { label: 'IEPL/IPLC专线知识', href: '/topics/iepl-iplc/' },
+  { label: 'VLESS协议教程', href: '/topics/vless-protocols/' },
+  { label: 'Windows软件教程', href: '/software/windows/' },
+  { label: 'macOS软件教程', href: '/software/macos/' },
+  { label: 'Linux软件教程', href: '/software/linux/' },
+  { label: 'iOS软件教程', href: '/software/ios/' },
+  { label: 'Android软件教程', href: '/software/android/' },
+  { label: 'iPadOS软件教程', href: '/software/ipados/' },
+];
+
+const legalLinks = [
+  { label: '隐私政策', href: '/privacy/' },
+  { label: '免责声明', href: '/disclaimer/' },
+  { label: '联系我们', href: '/contact/' },
+];
+
+const verificationLabels = [
+  '已核实信息',
+  '待核实信息',
+  '实际测试数据',
+  '商家公开资料',
+];
+---
+
+<footer
+  class="mt-14 border-t"
+  style="background-color: var(--color-bg-footer); color: #cbd5e1; border-color: #1e3a34;"
+  aria-label="全站页脚导航与合规说明"
+>
+  <div class="site-container py-10 md:py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
+      <!-- 第一栏：品牌介绍 -->
+      <section aria-labelledby="footer-brand-heading" class="flex flex-col justify-between gap-5">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <span
+              class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-white font-bold text-sm shrink-0"
+              style="background: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-primary-dark) 100%);"
+              aria-hidden="true"
+            >
+              机
+            </span>
+            <h2 id="footer-brand-heading" class="text-white font-bold text-lg tracking-tight m-0">
+              {SITE_INFO.name}
+            </h2>
+          </div>
+
+          <p class="text-sm leading-relaxed text-slate-300 m-0 mb-3">
+            专注于客观机场推荐、23 家机场基础资料整理与独立测评、IEPL/IPLC 专线原理、VLESS 网络协议解析、AI 工具大全，以及覆盖 Windows、macOS、Linux、iOS、Android 与 iPadOS 的全平台软件教程。
+          </p>
+          <p class="text-xs leading-relaxed text-slate-400 m-0 mb-4">
+            本站坚持独立研究与信息可核验原则，所有内容均基于公开资料梳理与实操文档编写，不虚构评测数据或权威机构背书。
+          </p>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs" style="background-color: rgba(13, 148, 136, 0.1); border-color: rgba(45, 212, 191, 0.25); color: #99f6e4;">
+            <span class="text-slate-400">正式域名：</span>
+            <span class="font-mono font-medium text-teal-300">{SITE_INFO.domain}</span>
+          </div>
+        </div>
+
+        <nav aria-label="站点合规与联系链接" class="pt-3 border-t border-teal-900/50">
+          <ul class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs list-none p-0 m-0">
+            {legalLinks.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-slate-300 hover:text-teal-300 transition-colors no-underline"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      <!-- 第二栏：全站频道与专题导航 -->
+      <nav aria-labelledby="footer-nav-heading">
+        <h2 id="footer-nav-heading" class="text-sm font-semibold text-white tracking-wide mb-4 mt-0">
+          全站频道与专题导航
+        </h2>
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-teal-300 mb-2.5 mt-0">
+              核心频道
+            </h3>
+            <ul class="space-y-2 text-sm list-none p-0 m-0">
+              {coreChannels.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="text-slate-300 hover:text-teal-300 transition-colors no-underline inline-block"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-teal-300 mb-2.5 mt-0">
+              专题导航
+            </h3>
+            <ul class="space-y-2 text-sm list-none p-0 m-0">
+              {topicGuides.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="text-slate-300 hover:text-teal-300 transition-colors no-underline inline-block"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <!-- 第三栏：评测标准与商业推广声明 -->
+      <section aria-labelledby="footer-disclosure-heading" class="space-y-4">
+        <h2 id="footer-disclosure-heading" class="text-sm font-semibold text-white tracking-wide mb-3 mt-0">
+          评测标准与商业推广声明
+        </h2>
+
+        <div class="rounded-lg p-3.5 border" style="background-color: rgba(255, 255, 255, 0.03); border-color: rgba(45, 212, 191, 0.16);">
+          <h3 class="text-xs font-semibold text-teal-300 mb-1.5 mt-0">
+            信息整理与评测标准
+          </h3>
+          <p class="text-xs leading-relaxed text-slate-300 m-0 mb-2.5">
+            本站按统一维度梳理机场基础资料、线路架构、协议支持、网络表现及使用限制，严格区分信息来源与验证状态，绝不将未经验证的数据包装为实测结论：
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            {verificationLabels.map((label) => (
+              <span
+                class="inline-block px-2 py-0.5 rounded text-[11px] font-medium border"
+                style="background-color: rgba(15, 118, 110, 0.22); border-color: rgba(45, 212, 191, 0.28); color: #ccfbf1;"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div class="rounded-lg p-3.5 border" style="background-color: rgba(255, 255, 255, 0.03); border-color: rgba(45, 212, 191, 0.16);">
+          <h3 class="text-xs font-semibold text-teal-300 mb-1.5 mt-0">
+            商业推广关系声明
+          </h3>
+          <p class="text-xs leading-relaxed text-slate-300 m-0">
+            部分机场推荐与测评页面包含商业推广或邀请链接，合作可能产生推荐佣金，但这不代表所有收录服务均已完成长期实测。站内商业推广外链统一遵守 AFF 隔离规范，经由 <code class="text-teal-300">/go/品牌标识/</code> 白名单跳转并附带 <code class="text-teal-300">rel="nofollow sponsored noopener noreferrer"</code>。
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 第四部分：底部版权区域 -->
+    <div class="mt-8 pt-6 border-t border-teal-900/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>© {currentYear} {SITE_INFO.name}。保留所有权利。</span>
+        <span class="text-teal-800 hidden sm:inline" aria-hidden="true">|</span>
+        <span class="font-mono text-teal-300">{SITE_INFO.domain}</span>
+      </div>
+      <p class="m-0 text-slate-400">
+        本站内容仅供网络技术研究、知识分享及信息参考，请遵守所在地法律法规。
+      </p>
+    </div>
+  </div>
+</footer>

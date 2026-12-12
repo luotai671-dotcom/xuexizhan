@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRankedAirports, getRankingMeta, SITE_INFO } from '../../lib/siteData';
+
+const rankedAirports = getRankedAirports();
+const meta = getRankingMeta();
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '23家机场固定排位排行榜',
+  numberOfItems: rankedAirports.length,
+  itemListElement: rankedAirports.map((a) => ({
+    '@type': 'ListItem',
+    position: a.rank,
+    name: `${a.name}（${a.startingPrice} · ${a.lineType}）`,
+    url: `${SITE_INFO.domain}${a.reviewPath}`,
+  })),
+};
+---
+
+<BaseLayout
+  title="23家机场固定排行榜"
+  description="机场学习站23家机场固定排位完整榜单，公开展示固定位与首次锁定随机位规则、原始起步价、线路信息与优惠码。"
+  jsonLd={itemListSchema}
+>
+  <div class="space-y-6">
+    <section class="brand-card p-6">
+      <h1 class="text-2xl font-extrabold m-0 mb-2" style="color: var(--color-text-main);">
+        23家机场固定排位排行榜
+      </h1>
+      <p class="text-sm text-slate-600 m-0 mb-3 leading-relaxed">
+        本榜单收录 23 家公开资料完整的跨境网络服务商，统一展示起步价格、线路架构、协议兼容性与优惠码信息，方便用户按预算与使用场景客观对比筛选。
+      </p>
+      <div class="text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">
+        排位核定时间：{meta.generatedAt} · 共 {meta.totalRanked} 家 · 榜单顺序长期保持固定，不随页面刷新变动。
+      </div>
+    </section>
+
+    <section class="brand-card p-5">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600" style="border-color: var(--color-border);">
+              <th class="py-2.5 px-2.5">排位</th>
+              <th class="py-2.5 px-2.5">品牌</th>
+              <th class="py-2.5 px-2.5">排位属性</th>
+              <th class="py-2.5 px-2.5">起步价</th>
+              <th class="py-2.5 px-2.5">线路</th>
+              <th class="py-2.5 px-2.5">协议</th>
+              <th class="py-2.5 px-2.5">优惠码</th>
+              <th class="py-2.5 px-2.5 text-right">入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rankedAirports.map((a) => (
+              <tr class="border-b hover:bg-teal-50/50" style="border-color: var(--color-border);">
+                <td class="py-2.5 px-2.5 font-bold tabular-nums">#{a.rank}</td>
+                <td class="py-2.5 px-2.5 font-semibold whitespace-nowrap">
+                  <a href={a.reviewPath} class="text-slate-900 hover:text-teal-700 no-underline">{a.name}</a>
+                </td>
+                <td class="py-2.5 px-2.5 text-xs text-slate-500 whitespace-nowrap">
+                  {a.lockType === 'fixed' ? '固定位' : '首次随机锁定'}
+                </td>
+                <td class="py-2.5 px-2.5 font-semibold text-teal-800 whitespace-nowrap">{a.startingPrice}</td>
+                <td class="py-2.5 px-2.5 whitespace-nowrap">
+                  {a.lineVerified ? a.lineType : <span class="text-amber-700 font-medium">{a.lineType}</span>}
+                </td>
+                <td class="py-2.5 px-2.5">{a.protocol}</td>
+                <td class="py-2.5 px-2.5"><code>{a.coupon}</code></td>
+                <td class="py-2.5 px-2.5 text-right whitespace-nowrap space-x-1.5">
+                  <a href={a.reviewPath} class="px-2 py-1 rounded border text-xs no-underline text-slate-700" style="border-color: var(--color-border);">
+                    独立测评
+                  </a>
+                  <a
+                    href={a.goPath}
+                    rel="nofollow sponsored noopener noreferrer"
+                    target="_blank"
+                    class="px-2.5 py-1 rounded text-xs font-semibold text-white no-underline"
+                    style="background-color: var(--color-btn-primary);"
+                  >
+                    官网(推广)
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

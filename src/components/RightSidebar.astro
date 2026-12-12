@@ -1,0 +1,163 @@
+---
+import { getCollection } from 'astro:content';
+import { getRankedAirports } from '../lib/siteData';
+import softwareData from '../data/software-columns.json';
+import hotFaqs from '../data/hot-faqs.json';
+
+const allArticles = await getCollection('articles');
+const allAiTools = await getCollection('aiTools');
+const allSwArticles = await getCollection('softwareArticles');
+
+const sortedArticles = [...allArticles].sort(
+  (a, b) => new Date(b.data.updatedAt).getTime() - new Date(a.data.updatedAt).getTime()
+);
+
+const hotArticles = sortedArticles.filter((a) => a.data.featured).slice(0, 4);
+const featuredAiTools = allAiTools.filter((t) => t.data.featured).slice(0, 5);
+const recentUpdates = sortedArticles.slice(0, 4);
+const airports = getRankedAirports();
+const quickAirports = airports.slice(0, 10);
+const latestReviews = airports.slice(0, 5);
+const featuredSwArticles = allSwArticles.slice(0, 4);
+---
+
+<aside aria-label="右侧信息栏" class="right-rail-col space-y-3.5">
+  <!-- 1. 热门文章 -->
+  <section class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-main);">热门文章</h2>
+      <a href="/hot-search/" class="text-[11px] no-underline" style="color: var(--color-brand-primary-dark);">专题 →</a>
+    </div>
+    <ul class="space-y-2 list-none p-0 m-0">
+      {hotArticles.map((art, i) => (
+        <li>
+          <a href={`/articles/${art.id}/`} class="group flex items-start gap-2 text-xs leading-snug no-underline">
+            <span class="shrink-0 w-4 h-4 rounded bg-teal-50 text-teal-800 font-bold inline-flex items-center justify-center text-[10px]">
+              {i + 1}
+            </span>
+            <span class="text-slate-700 group-hover:text-teal-700 transition-colors">{art.data.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 2. 机场排行榜 -->
+  <section class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-main);">机场排行榜</h2>
+      <a href="/ranking/" class="text-[11px] no-underline" style="color: var(--color-brand-primary-dark);">23家总榜 →</a>
+    </div>
+    <div class="space-y-1">
+      {quickAirports.map((a) => (
+        <a
+          href={a.reviewPath}
+          class="flex items-center justify-between px-2 py-1 rounded-md text-xs no-underline hover:bg-teal-50 transition-colors"
+        >
+          <span class="font-medium text-slate-800 truncate">
+            <span class="inline-block w-5 font-bold text-teal-700">#{a.rank}</span>
+            {a.name}
+          </span>
+          <span class="text-[11px] text-slate-500 shrink-0">{a.startingPrice}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. 最新测评 -->
+  <section class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-main);">最新测评</h2>
+      <a href="/reviews/" class="text-[11px] no-underline" style="color: var(--color-brand-primary-dark);">全部 →</a>
+    </div>
+    <ul class="space-y-1.5 list-none p-0 m-0">
+      {latestReviews.map((ap) => (
+        <li class="flex items-center justify-between gap-2 text-xs">
+          <a href={ap.reviewPath} class="text-slate-700 hover:text-teal-700 no-underline truncate">
+            {ap.name} 独立参数测评
+          </a>
+          <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{ap.lineType}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 4. AI工具推荐 -->
+  <section class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-main);">AI工具推荐</h2>
+      <a href="/ai-tools/" class="text-[11px] no-underline" style="color: var(--color-brand-primary-dark);">38款大全 →</a>
+    </div>
+    <ul class="space-y-1.5 list-none p-0 m-0">
+      {featuredAiTools.map((t) => (
+        <li class="flex items-center justify-between gap-2 text-xs">
+          <a href={`/ai-tools/${t.data.toolSlug}/`} class="font-medium text-slate-800 hover:text-teal-700 no-underline truncate">
+            {t.data.name}
+          </a>
+          <span class="shrink-0 text-[10px] text-teal-700">{t.data.category}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 5. 软件教程推荐 -->
+  <section class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-main);">软件教程推荐</h2>
+      <a href="/software/" class="text-[11px] no-underline" style="color: var(--color-brand-primary-dark);">专栏 →</a>
+    </div>
+    <div class="flex flex-wrap gap-1 mb-2">
+      {softwareData.columns.slice(0, 5).map((c) => (
+        <a href={`/software/${c.slug}/`} class="px-2 py-0.5 rounded bg-teal-50 text-[11px] font-medium text-teal-800 no-underline hover:bg-teal-100">
+          {c.name}
+        </a>
+      ))}
+    </div>
+    <ul class="space-y-1.5 list-none p-0 m-0">
+      {featuredSwArticles.map((sw) => (
+        <li>
+          <a href={`/software/article/${sw.id}/`} class="block text-xs text-slate-700 hover:text-teal-700 no-underline leading-snug">
+            {sw.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 6. 最新发布内容 -->
+  <section class="brand-card p-3.5">
+    <h2 class="text-xs font-bold uppercase tracking-wider m-0 mb-2 pb-1.5 border-b" style="color: var(--color-text-main); border-color: var(--color-border);">
+      最新发布内容
+    </h2>
+    <ul class="space-y-1.5 list-none p-0 m-0">
+      {recentUpdates.map((art) => (
+        <li class="flex items-start justify-between gap-2 text-xs">
+          <a href={`/articles/${art.id}/`} class="text-slate-700 hover:text-teal-700 no-underline leading-snug">
+            {art.data.title}
+          </a>
+          <span class="shrink-0 text-[10px] text-slate-400">{art.data.updatedAt.slice(5)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 7. 热门FAQ -->
+  <section class="brand-card p-3.5">
+    <div class="flex items-center justify-between mb-2 pb-1.5 border-b" style="border-color: var(--color-border);">
+      <h2 class="text-xs font-bold uppercase tracking-wider m-0" style="color: var(--color-text-main);">
+        热门 FAQ
+      </h2>
+      <a href="/hot-search/" class="text-[11px] no-underline" style="color: var(--color-brand-primary-dark);">专题 →</a>
+    </div>
+    <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+      {hotFaqs.map((item) => (
+        <div class="pb-2 border-b last:border-b-0 last:pb-0" style="border-color: var(--color-border);">
+          <a href={item.articleUrl} class="font-bold text-slate-800 hover:text-teal-700 no-underline block mb-0.5">
+            Q：{item.question}
+          </a>
+          <p class="m-0 text-[11px] text-slate-600 leading-snug">{item.shortAnswer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</aside>

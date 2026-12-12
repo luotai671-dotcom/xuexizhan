@@ -1,0 +1,27 @@
+{
+  "name": "jichangxxz-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "机场学习站 — 机场推荐、机场测评、线路知识、网络协议、AI工具与全平台软件教程",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/build-site.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "node -e \"process.env.ASTRO_TELEMETRY_DISABLED='1'; require('child_process').execSync('npx astro check', {stdio:'inherit', env:process.env})\"",
+    "test": "node scripts/check-sitemap.ts && node scripts/check-affiliate-links.ts && node scripts/check-redirects.ts && node scripts/check-content-uniqueness.ts && node scripts/check-content-length.ts && node scripts/check-content-title-relevance.ts && node scripts/check-article-structure.ts && node scripts/check-local-assets.ts && node scripts/check-internal-links.ts && node scripts/check-seo-geo.ts && node scripts/check-faqs.ts && node scripts/check-topic-clusters.ts && node scripts/check-flashmouse-links.ts && node scripts/check-affiliate-redirects.ts && node scripts/check-orphan-pages.ts",
+    "verify": "node scripts/verify-phase1.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "astro": "^5.0.0",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/vite": "^4.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

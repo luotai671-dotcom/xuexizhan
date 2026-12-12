@@ -1,0 +1,271 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqSection from '../../../components/FaqSection.astro';
+import windowsCenter from '../../../data/windows-center.json';
+import softwareData from '../../../data/software-columns.json';
+
+export async function getStaticPaths() {
+  return windowsCenter.categories.map((cat) => ({
+    params: { category: cat.slug },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props;
+const allSwArticles = await getCollection('softwareArticles');
+const allBlogArticles = await getCollection('articles');
+
+const columnTitleMap = new Map(softwareData.columns.map((c) => [c.slug, c.name]));
+
+const matchedSwArticles = category.existingSoftwareArticleIds
+  .map((id) => allSwArticles.find((a) => a.id === id))
+  .filter((a): a is NonNullable<typeof a> => Boolean(a));
+
+const matchedBlogArticles = category.existingBlogSlugs
+  .map((slug) => allBlogArticles.find((a) => a.id === slug))
+  .filter((a): a is NonNullable<typeof a> => Boolean(a));
+
+const relatedColumns = category.relatedColumnSlugs
+  .map((slug) => softwareData.columns.find((c) => c.slug === slug))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+const relatedRecommendations = allSwArticles
+  .filter((a) => (a.data.os === 'Windows' || a.data.os === '全平台') && !category.existingSoftwareArticleIds.includes(a.id))
+  .slice(0, 4);
+
+const canonicalUrl = `https://jichangxxz.homes/software/windows/${category.slug}/`;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: 'https://jichangxxz.homes/' },
+    { '@type': 'ListItem', position: 2, name: '软件教程', item: 'https://jichangxxz.homes/software/' },
+    { '@type': 'ListItem', position: 3, name: 'Windows 专题中心', item: 'https://jichangxxz.homes/software/windows/' },
+    { '@type': 'ListItem', position: 4, name: category.name, item: canonicalUrl },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: category.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout title={`${category.title} | 机场学习站`} description={category.description}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <div class="space-y-6">
+    <!-- 1. 面包屑与独立专题介绍 -->
+    <section class="brand-card p-6">
+      <nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-3 flex flex-wrap items-center gap-1.5">
+        <a href="/" class="hover:text-teal-700 no-underline text-slate-600">首页</a>
+        <span>/</span>
+        <a href="/software/" class="hover:text-teal-700 no-underline text-slate-600">软件教程</a>
+        <span>/</span>
+        <a href="/software/windows/" class="hover:text-teal-700 no-underline text-slate-600">Windows 专题中心</a>
+        <span>/</span>
+        <span class="text-slate-800 font-medium">{category.name}</span>
+      </nav>
+
+      <div class="text-xs font-semibold text-teal-700 mb-1">Windows 七大核心专题之一 · {category.name}</div>
+      <h1 class="text-2xl md:text-3xl font-extrabold m-0 mb-2.5" style="color: var(--color-text-main);">
+        {category.title}
+      </h1>
+      <p class="text-sm text-slate-700 m-0 mb-3 leading-relaxed">{category.description}</p>
+      <p class="text-xs text-slate-600 m-0 leading-relaxed bg-slate-50 border rounded-xl p-3.5" style="border-color: var(--color-border);">
+        {category.intro}
+      </p>
+    </section>
+
+    <!-- 2. 分类目录导航（七大专题切换） -->
+    <section class="brand-card p-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-bold m-0">Windows 七大专题分类导航</h2>
+        <a href="/software/windows/" class="text-xs font-semibold text-teal-700 hover:underline no-underline">
+          ← 返回 Windows 专题中心
+        </a>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {windowsCenter.categories.map((item) => {
+          const isCurrent = item.slug === category.slug;
+          return (
+            <a
+              href={`/software/windows/${item.slug}/`}
+              class={`px-3 py-1.5 rounded-lg text-xs font-semibold no-underline border transition-colors ${
+                isCurrent
+                  ? 'bg-teal-700 text-white border-teal-700'
+                  : 'bg-slate-50 text-slate-700 hover:bg-teal-50 hover:text-teal-800 border-slate-200'
+              }`}
+            >
+              {item.name}
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 3. 独立关键词布局 -->
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">本专题独立关键词与搜索意图布局</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+          <div class="font-bold text-slate-800 mb-1.5">一级核心词</div>
+          <div class="flex flex-wrap gap-1.5">
+            {category.keywords.primary.map((kw) => (
+              <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">{kw}</span>
+            ))}
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+          <div class="font-bold text-slate-800 mb-1.5">二级场景词</div>
+          <div class="flex flex-wrap gap-1.5">
+            {category.keywords.secondary.map((kw) => (
+              <span class="px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200">{kw}</span>
+            ))}
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+          <div class="font-bold text-slate-800 mb-1.5">三级长尾问题</div>
+          <ul class="m-0 pl-4 space-y-1 text-slate-600">
+            {category.keywords.longTail.map((kw) => (
+              <li>{kw}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 本专题核心深度教程（第二阶段 3 篇独立首发） -->
+    <section class="brand-card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-lg font-bold m-0">本专题核心深度教程（{category.plannedArticles.length} 篇）</h2>
+        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-semibold">
+          已发布 · 正文均 ≥ 2000 汉字 + 5 条专属 FAQ
+        </span>
+      </div>
+      <div class="space-y-4">
+        {category.plannedArticles.map((plan, idx) => (
+          <a
+            href={`/software/article/${plan.slug}/`}
+            class="block p-4 rounded-xl border bg-white hover:bg-teal-50/40 no-underline transition-colors"
+            style="border-color: var(--color-border);"
+          >
+            <div class="flex flex-wrap items-center gap-2 text-[11px] mb-1.5">
+              <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 font-semibold">专题文章 #{idx + 1}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">搜索意图：{plan.searchIntent}</span>
+              <span class="text-teal-700 font-semibold ml-auto">阅读完整教程 →</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 m-0 mb-1.5">{plan.title}</h3>
+            <p class="text-xs text-slate-600 m-0 mb-2.5 leading-relaxed">{plan.summary}</p>
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              {plan.keywords.map((kw) => (
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700">#{kw}</span>
+              ))}
+            </div>
+            <div class="bg-slate-50 rounded-lg p-3 border text-xs" style="border-color: var(--color-border);">
+              <div class="font-semibold text-slate-700 mb-1">文章结构大纲：</div>
+              <ul class="m-0 pl-4 space-y-1 text-slate-600">
+                {plan.outline.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 5. 关联系统与软件教程 -->
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">
+        关联系统与软件专栏文章（{matchedSwArticles.length + matchedBlogArticles.length} 篇）
+      </h2>
+      <div class="space-y-3">
+        {matchedSwArticles.map((art) => (
+          <a
+            href={`/software/article/${art.id}/`}
+            class="block p-4 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline transition-colors"
+            style="border-color: var(--color-border);"
+          >
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-teal-700 font-semibold mb-1">
+              <span>软件专栏 · {columnTitleMap.get(art.data.columnSlug) ?? art.data.os}</span>
+              <span>·</span>
+              <span>{art.data.topic}</span>
+              <span>·</span>
+              <span>适用：{art.data.os}</span>
+              <span>·</span>
+              <span>更新：{art.data.updatedAt}</span>
+            </div>
+            <div class="text-base font-bold text-slate-900 mb-1">{art.data.title}</div>
+            <p class="text-xs text-slate-600 m-0 leading-relaxed">{art.data.description}</p>
+          </a>
+        ))}
+        {matchedBlogArticles.map((art) => (
+          <a
+            href={`/articles/${art.id}/`}
+            class="block p-4 rounded-xl border bg-slate-50/80 hover:bg-teal-50/70 no-underline transition-colors"
+            style="border-color: var(--color-border);"
+          >
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-teal-700 font-semibold mb-1">
+              <span>网络与系统专题 · {art.data.category}</span>
+              <span>·</span>
+              <span>更新：{art.data.updatedAt}</span>
+            </div>
+            <div class="text-base font-bold text-slate-900 mb-1">{art.data.title}</div>
+            <p class="text-xs text-slate-600 m-0 leading-relaxed">{art.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 6. 关联独立软件专栏 -->
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">关联 Windows 独立软件专栏</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {relatedColumns.map((col) => (
+          <a
+            href={`/software/${col.slug}/`}
+            class="p-3.5 rounded-xl border bg-slate-50 hover:bg-teal-50 no-underline block transition-colors"
+            style="border-color: var(--color-border);"
+          >
+            <div class="font-bold text-sm text-slate-900">{col.name} 专栏</div>
+            <div class="text-[11px] text-teal-700 mt-0.5">{col.tagline}</div>
+            <div class="text-xs text-slate-600 mt-1 line-clamp-2">{col.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 7. 相关文章推荐 -->
+    <section class="brand-card p-5">
+      <h2 class="text-lg font-bold m-0 mb-3">站内相关推荐阅读</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {relatedRecommendations.map((art) => (
+          <a
+            href={`/software/article/${art.id}/`}
+            class="p-3.5 rounded-xl border bg-slate-50/70 hover:bg-teal-50/60 no-underline block transition-colors"
+            style="border-color: var(--color-border);"
+          >
+            <div class="text-[11px] text-teal-700 font-semibold mb-1">{columnTitleMap.get(art.data.columnSlug) ?? art.data.os} · {art.data.topic}</div>
+            <div class="text-sm font-bold text-slate-900 mb-1">{art.data.title}</div>
+            <div class="text-xs text-slate-600 line-clamp-2">{art.data.description}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 8. 专属 FAQ 区域 -->
+    <FaqSection faqs={category.faqs} title={`${category.name} 常见问题解答（FAQ）`} />
+  </div>
+</BaseLayout>

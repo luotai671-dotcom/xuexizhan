@@ -1,0 +1,958 @@
+{
+  "categories": [
+    {
+      "slug": "troubleshooting",
+      "name": "常见问题与故障排查",
+      "title": "Windows 常见问题与故障排查专题",
+      "description": "系统梳理 Windows 10/11 蓝屏报错、代理断网、WSL2 网络异常、系统服务启动失败与更新卡顿等高频故障的标准排查步骤。",
+      "intro": "本专题面向日常使用 Windows 10 与 Windows 11 的普通用户及开发者，聚焦“现象定位—日志读取—最小化复现—安全修复”四步排障法。避免盲目使用来路不明的一键修复工具，优先采用系统自带事件查看器、PowerShell 与网络诊断命令解决根因问题。",
+      "keywords": {
+        "primary": [
+          "Windows常见问题",
+          "Windows故障排查"
+        ],
+        "secondary": [
+          "Windows代理断网修复",
+          "Windows网络重置",
+          "WSL2网络异常"
+        ],
+        "longTail": [
+          "Windows关闭代理后无法上网怎么办",
+          "Windows 11任务栏卡死如何重启资源管理器",
+          "Windows更新错误0x80070002排查方法"
+        ]
+      },
+      "existingSoftwareArticleIds": [
+        "os-windows-network-reset",
+        "clash-verge-rev-setup",
+        "docker-desktop-troubleshooting",
+        "sing-box-troubleshooting"
+      ],
+      "existingBlogSlugs": [
+        "windows-client-setup",
+        "ai-access-troubleshooting"
+      ],
+      "relatedColumnSlugs": [
+        "clash-verge-rev",
+        "sing-box",
+        "docker-desktop"
+      ],
+      "plannedArticles": [
+        {
+          "slug": "win11-proxy-disconnect-fix",
+          "plannedUrl": "/software/article/win11-proxy-disconnect-fix/",
+          "title": "Windows 11 关闭代理后全网断连与 Winsock 目录重置完整排查指南",
+          "keywords": [
+            "Windows关闭代理后无法上网",
+            "Winsock重置",
+            "127.0.0.1代理残留"
+          ],
+          "searchIntent": "故障排查",
+          "summary": "详细解释代理客户端异常退出后注册表 ProxyEnable 残留的成因，提供设置界面关闭、PowerShell 清理与 netsh winsock reset 标准恢复流程。",
+          "outline": [
+            "一、为什么退出代理软件后浏览器反而提示无法连接？",
+            "二、图形界面快速排查：检查系统手动代理与 PAC 脚本状态",
+            "三、命令行彻底清理：reg delete 与 netsh winsock reset 实操",
+            "四、如何配合 Clash Verge Rev TUN 模式避免系统代理冲突"
+          ]
+        },
+        {
+          "slug": "win-event-viewer-bsod-guide",
+          "plannedUrl": "/software/article/win-event-viewer-bsod-guide/",
+          "title": "Windows 10/11 蓝屏死机与应用闪退：使用事件查看器与 Minidump 定位根因",
+          "keywords": [
+            "Windows蓝屏排查",
+            "事件查看器",
+            "Minidump分析"
+          ],
+          "searchIntent": "故障排查",
+          "summary": "无需安装第三方检测软件，直接利用 Windows 事件查看器、可靠性监视程序与 WinDbg 定位导致死机或闪退的驱动及服务模块。",
+          "outline": [
+            "一、发生蓝屏或无故重启后第一步应该收集哪些信息",
+            "二、通过“可靠性监视程序”与“事件查看器”筛选关键错误",
+            "三、读取 C:\\Windows\\Minidump 崩溃转储文件的常用方法",
+            "四、常见硬件驱动、内存超频与虚拟网卡冲突的区分思路"
+          ]
+        },
+        {
+          "slug": "win-wsl2-dns-network-fix",
+          "plannedUrl": "/software/article/win-wsl2-dns-network-fix/",
+          "title": "Windows WSL2 无法访问宿主机代理与 DNS 解析超时排查全流程",
+          "keywords": [
+            "WSL2网络异常",
+            "WSL2走宿主机代理",
+            "WSL2 DNS修复"
+          ],
+          "searchIntent": "故障排查",
+          "summary": "解决开启 WSL2 与 Docker Desktop 后终端 git/apt 无法解析域名或无法连通宿主机代理端口的问题，对比 mirrored 网络模式与传统 NAT 方案。",
+          "outline": [
+            "一、WSL2 NAT 模式与宿主机回环网络隔离的底层原因",
+            "二、Windows 11 22H2+ 开启 .wslconfig mirrored 镜像网络实操",
+            "三、/etc/resolv.conf 自动覆盖导致 DNS 失败的修复方法",
+            "四、配合 Clash Verge Rev 局域网允许连接与防火墙放行设置"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Windows 电脑出现网络或软件故障时，应该先用第三方“一键修复”还是系统自带工具？",
+          "answer": "在 Windows 10 与 Windows 11 环境中遇到断网、程序闪退或系统服务报错时，强烈建议优先使用系统自带的诊断与重置工具，而不是来源不明的第三方一键修复箱。许多第三方工具会在后台静默修改注册表权限、替换系统动态链接库甚至捆绑推广程序，反而扩大故障面并增加日后系统更新失败的概率。标准顺序应当是：先通过“事件查看器”和“可靠性监视程序”查看具体报错模块，再使用设置中的“网络重置”或以管理员身份在终端执行“netsh winsock reset”与“sfc /scannow”校验系统文件完整性，整个过程透明可控且不会引入额外的安全与隐私风险。"
+        },
+        {
+          "question": "为什么 Windows 系统时间不准会导致代理软件和浏览器同时提示证书或连接失败？",
+          "answer": "现代网络通信与主流代理协议（例如 VLESS 配合 TLS 1.3 或 Reality）以及网页 HTTPS 访问，都高度依赖本地设备时钟与服务器标准时间的一致性。TLS 握手协议会严格校验数字证书的有效期与握手时间戳，通常允许的时间偏差窗口在六十至九十秒以内，超出范围就会直接被服务端拒绝握手。当 Windows 主板电池供电不足、双系统切换时区冲突或未开启自动时间同步时，系统时间哪怕只偏差几分钟，也会导致代理节点全部超时、Git 仓库拉取失败及浏览器报错。排障时只需右键任务栏时间进入“调整日期和时间”，开启自动设置时间并点击“立即同步”即可。"
+        },
+        {
+          "question": "在 Windows 上使用代理软件开启 TUN 模式后，为什么局域网打印机或 LocalSend 找不到设备？",
+          "answer": "开启代理客户端的 TUN 虚拟网卡模式后，系统三层所有出站与局域网发现数据包都会被虚拟网卡优先接管。如果规则配置文件中没有把本地局域网私有网段（如 192.168.0.0/16、10.0.0.0/8、172.16.0.0/12 以及组播发现地址 224.0.0.0/4）加入路由绕过列表，局域网设备发现报文就会被错误送入代理隧道，从而导致无法扫描同网段手机、局域网共享文件夹打不开或无线打印机显示脱机。解决办法是在客户端设置中开启“跳过本地局域网地址”与直连绕过规则，并核对系统防火墙当前网络配置是否已切换为允许设备发现的专用网络，同时确认路由器未开启隔离。"
+        }
+      ]
+    },
+    {
+      "slug": "install-uninstall",
+      "name": "软件安装与卸载",
+      "title": "Windows 软件安装与彻底卸载专题",
+      "description": "介绍 winget 官方包管理器、官方安装包 SHA256 校验、绿色便携版目录规范，以及顽固软件残留清理的标准化方案。",
+      "intro": "很多 Windows 卡顿与广告弹窗都源自“从非官方下载站获取捆绑安装包”以及“卸载不彻底遗留计划任务”。本专题推广使用微软官方 winget 命令行、GitHub Releases 校验及规范卸载流程，让软件生命周期干净可控。",
+      "keywords": {
+        "primary": [
+          "Windows软件安装",
+          "Windows彻底卸载"
+        ],
+        "secondary": [
+          "winget教程",
+          "安装包SHA256校验",
+          "卸载残留清理"
+        ],
+        "longTail": [
+          "Windows如何使用winget批量安装常用软件",
+          "如何验证下载的exe安装包是否被篡改",
+          "Windows卸不掉的软件如何安全清理注册表"
+        ]
+      },
+      "existingSoftwareArticleIds": [
+        "clash-verge-rev-setup",
+        "docker-desktop-setup",
+        "bitwarden-onboarding",
+        "localsend-guide"
+      ],
+      "existingBlogSlugs": [
+        "windows-client-setup"
+      ],
+      "relatedColumnSlugs": [
+        "bitwarden",
+        "git",
+        "obsidian"
+      ],
+      "plannedArticles": [
+        {
+          "slug": "win-winget-package-manager-guide",
+          "plannedUrl": "/software/article/win-winget-package-manager-guide/",
+          "title": "Windows 官方包管理器 winget 实战：命令行静默安装、升级与批量导出环境",
+          "keywords": [
+            "winget教程",
+            "Windows包管理器",
+            "winget批量装机"
+          ],
+          "searchIntent": "安装教程",
+          "summary": "教您用 Windows 10/11 原生内置的 winget 一条命令安装 Git、Bitwarden、Obsidian 等正版软件，并生成装机清单脚本。",
+          "outline": [
+            "一、什么是 winget？为什么比第三方软件管家更安全",
+            "二、常用命令速查：search、install、upgrade --all 与 uninstall",
+            "三、使用 winget export / import 一键备份与恢复工作软件",
+            "四、遇到国内下载源较慢或代理配置时的终端环境变量配合"
+          ]
+        },
+        {
+          "slug": "win-installer-hash-verification",
+          "plannedUrl": "/software/article/win-installer-hash-verification/",
+          "title": "拒绝篡改与捆绑：Windows 下载软件前如何用 PowerShell 校验 SHA256 签名",
+          "keywords": [
+            "SHA256校验",
+            "Get-FileHash",
+            "Windows软件安全下载"
+          ],
+          "searchIntent": "安全核验",
+          "summary": "针对代理客户端、密码管理器与开发工具，演示如何识别真假官网并用 Get-FileHash 核对 GitHub Releases 的 SHA256 哈希值。",
+          "outline": [
+            "一、为什么搜索结果前几名的高仿下载站最容易中招",
+            "二、一行 PowerShell 命令：Get-FileHash 核对安装包指纹",
+            "三、检查数字签名属性：区分官方发行商与未签名文件",
+            "四、绿色便携版（Portable）与安装版（Setup）的目录管理建议"
+          ]
+        },
+        {
+          "slug": "win-clean-uninstall-guide",
+          "plannedUrl": "/software/article/win-clean-uninstall-guide/",
+          "title": "Windows 彻底卸载指南：清理 AppData 残留、后台服务与右键菜单顽固项",
+          "keywords": [
+            "Windows彻底卸载",
+            "AppData清理",
+            "清理后台服务"
+          ],
+          "searchIntent": "卸载清理",
+          "summary": "讲解如何按顺序结束进程、卸载主体程序、核查 AppData 与 ProgramData 残留目录，并清理多余的上下文右键菜单与开机服务。",
+          "outline": [
+            "一、标准卸载前的准备：关闭驻留托盘与关联系统服务",
+            "二、核查三大常见残留目录：Local、Roaming 与 ProgramData",
+            "三、安全移除失效的 Windows 服务（sc delete）与计划任务",
+            "四、使用开源工具或系统自带功能清理多余的右键菜单"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "在 Windows 10/11 上安装开源代理客户端或开发工具，用 winget 还是官网手动下载更好？",
+          "answer": "对于版本控制工具、容器桌面环境、双链笔记、开源密码管理器与局域网传输工具等主流通用软件，微软官方内置的包管理器不仅全部抓取自厂商官方发布源，还支持单条命令静默安装、零广告捆绑安装与一键批量升级，能最大程度避开搜索引擎高仿下载站带来的流氓软件捆绑与篡改风险。而对于部分更新极其频繁或需要严格区分处理器架构版本（例如六十四位常规桌面处理器与低功耗移动处理器）的开源网络代理客户端，则建议直接前往代码托管平台官方发布页核对发布者身份后下载，并使用命令行哈希工具验证文件指纹一致后再运行安装。"
+        },
+        {
+          "question": "Windows 卸载软件后为什么开机依然弹出报错提示或占用内存？",
+          "answer": "大多数情况下，常规软件卸载程序只移除了安装目录下的主执行文件与桌面快捷方式，而没有同步注销此前安装的 Windows 系统服务、开机自启项或后台任务计划程序。特别是带虚拟网卡驱动、自动更新守卫或容器引擎组件的软件，电脑重启时系统仍会尝试拉起对应路径的可执行文件，找不到目标文件就会弹窗报错或反复重试拉起，甚至拖慢系统开机速度。彻底清理时可先打开任务管理器的“启动应用”禁用残留项，再打开“任务计划程序”核对对应厂商文件夹，最后检查本地用户目录下的本地缓存与漫游配置文件夹是否仍有遗留目录并安全清理。"
+        },
+        {
+          "question": "安装版（Setup.exe）和绿色便携版（Portable.zip）在 Windows 上应该如何选择？",
+          "answer": "安装版通常会在系统注册表写入标准卸载信息、文件扩展名关联、右键菜单集成以及用于一键拉起订阅链接的 URL Scheme 协议注册，非常适合作为长期固定主力工具部署在个人日常电脑上，且后续小版本升级往往可直接覆盖。绿色便携版则将所有配置文件、日志与运行缓存保存在同一个独立文件夹内，不向系统盘写入注册表项，非常适合放入移动硬盘随身携带、在测试环境临时运行或需要多版本并存对照排障时使用。需注意便携版通常需要手动添加到自启目录，并避免解压到权限受限的系统目录。"
+        }
+      ]
+    },
+    {
+      "slug": "network-proxy",
+      "name": "网络与代理配置",
+      "title": "Windows 网络与代理配置专题",
+      "description": "深入讲解 Windows 系统代理、PAC 自动脚本、TUN 虚拟网卡、终端环境变量以及 Chrome/Edge 安全 DNS 对分流规则的影响。",
+      "intro": "Windows 的网络栈同时存在 WinINET（浏览器/系统设置）、WinHTTP（系统服务/部分 CLI）和底层 NDIS/Wintun 驱动三套体系。理解它们之间的差异，就能彻底解决“浏览器能通但终端超时”、“微信或商店打不开”等经典难题。",
+      "keywords": {
+        "primary": [
+          "Windows代理配置",
+          "Windows网络设置"
+        ],
+        "secondary": [
+          "TUN模式配置",
+          "终端代理环境变量",
+          "UWP回环解除"
+        ],
+        "longTail": [
+          "Windows PowerShell如何设置HTTP和SOCKS5代理",
+          "Chrome安全DNS导致Clash分流失效怎么办",
+          "Windows系统代理与TUN模式有什么区别"
+        ]
+      },
+      "existingSoftwareArticleIds": [
+        "clash-verge-rev-setup",
+        "clash-verge-rev-script",
+        "git-setup-proxy",
+        "sing-box-intro"
+      ],
+      "existingBlogSlugs": [
+        "windows-client-setup",
+        "vless-protocol-explained",
+        "iepl-vs-iplc"
+      ],
+      "relatedColumnSlugs": [
+        "clash-verge-rev",
+        "clash-meta",
+        "sing-box",
+        "git"
+      ],
+      "plannedArticles": [
+        {
+          "slug": "win-system-proxy-vs-tun-mode",
+          "plannedUrl": "/software/article/win-system-proxy-vs-tun-mode/",
+          "title": "Windows 系统代理（WinINET）与 TUN 虚拟网卡模式原理解析与选型建议",
+          "keywords": [
+            "Windows系统代理",
+            "TUN模式原理",
+            "WinINET与Wintun"
+          ],
+          "searchIntent": "网络配置",
+          "summary": "对比传统 127.0.0.1 系统代理与基于 Wintun 驱动的三层虚拟网卡模式，明确日常办公、终端开发与游戏加速场景的正确选择。",
+          "outline": [
+            "一、WinINET 系统代理的工作机制与三大局限性",
+            "二、Wintun 虚拟网卡如何接管全系统 TCP/UDP 出站流量",
+            "三、Service Mode 服务模式在 Windows 下的权限与安装要点",
+            "四、常见场景建议：浏览器轻度用户 vs 全栈开发环境"
+          ]
+        },
+        {
+          "slug": "win-terminal-proxy-env-setup",
+          "plannedUrl": "/software/article/win-terminal-proxy-env-setup/",
+          "title": "Windows PowerShell、CMD 与包管理器（npm/pip/uv）终端代理配置大全",
+          "keywords": [
+            "Windows终端代理",
+            "PowerShell代理设置",
+            "HTTP_PROXY环境变量"
+          ],
+          "searchIntent": "网络配置",
+          "summary": "梳理不使用 TUN 模式时，如何在 PowerShell、CMD、Git、npm、pip 与 Go/Cargo 中精准设置、验证与一键取消本地代理环境变量。",
+          "outline": [
+            "一、PowerShell 与传统 CMD 设置临时代理命令对照表",
+            "二、在 $PROFILE 中编写 proxy-on / proxy-off 快捷函数",
+            "三、常见开发者工具（npm、pip、curl、winget）的独立代理参数",
+            "四、为什么建议在不需要时及时清理全局环境变量"
+          ]
+        },
+        {
+          "slug": "win-browser-doh-uwp-loopback",
+          "plannedUrl": "/software/article/win-browser-doh-uwp-loopback/",
+          "title": "解决 Windows 代理分流失效：关闭浏览器 DoH 安全 DNS 与解除 UWP 应用回环限制",
+          "keywords": [
+            "浏览器安全DNS",
+            "UWP回环限制",
+            "Clash分流失效"
+          ],
+          "searchIntent": "网络配置",
+          "summary": "解释 Edge/Chrome 开启安全 DNS（DoH）为何会跳过本地 Clash DNS 劫持，以及微软商店 UWP 应用无法走本地代理的解除办法。",
+          "outline": [
+            "一、Fake-IP / Redir-Host 分流中浏览器内置 DoH 带来的干扰",
+            "二、Edge 与 Chrome 关闭“使用安全 DNS”图文定位路径",
+            "三、Windows UWP 应用网络隔离机制与 CheckNetIsolation 原理",
+            "四、通过客户端内置回环工具一键放行 Microsoft Store 与常用 UWP"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Windows 开启系统代理后，为什么 Chrome 能访问海外网站，但 PowerShell 和 Git 却提示超时？",
+          "answer": "这是因为系统设置中的“手动代理”属于传统接口层配置，现代桌面浏览器会主动读取该本地代理端口，但绝大多数跨平台命令行工具、包管理器以及终端下载器默认不会读取该系统设置，而是直接尝试连接公网或者仅读取当前终端会话中的代理环境变量。解决这一常见割裂现象有两种标准方法：要么在桌面代理客户端中安装系统服务模式并开启虚拟网卡，从网络底层统一接管全部桌面与终端流量；要么在当前终端窗口手动导出本地代理环境变量，或为版本控制工具单独配置对应的本地代理端口参数。"
+        },
+        {
+          "question": "使用 Clash Verge Rev 或 sing-box 时，浏览器里的“使用安全 DNS（DoH）”应该开启还是关闭？",
+          "answer": "在配合本地规则代理客户端进行域名分流时，建议关闭浏览器自带的“使用安全 DNS”功能。因为代理内核通常依赖拦截系统的本地域名解析请求（例如虚假地址映射或内置缓存映射）来准确识别访问域名并执行国内外智能分流；如果浏览器强行将域名查询加密后直接发往公共加密解析服务器，本地代理内核就只能看到解析后的纯数字地址，极易导致国内网站误走海外节点或者目标域名无法匹配分流规则。关闭浏览器内置加密解析后，交由本地代理核心统一托管并加密上游域名解析更为稳妥可靠。"
+        },
+        {
+          "question": "Windows 11 微软商店（Microsoft Store）及自带应用开代理后打不开怎么办？",
+          "answer": "微软为来自官方应用商店的通用平台应用设计了严格的网络沙盒隔离机制，默认禁止它们向本地回环地址发起网络请求，因此即便是电脑已经打开了系统代理开关，微软商店、官方网盘同步客户端或部分自带系统应用依然可能提示无法连接网络。如果日常坚持使用传统系统代理模式，可在开源代理客户端的“设置”中找到“回环豁免工具”，点击“全选并保存豁免”解除沙盒回环限制；如果直接启用虚拟网卡模式，由于全部流量在底层网卡驱动层被统一接管，通常无需单独设置豁免即可直接正常联网。"
+        }
+      ]
+    },
+    {
+      "slug": "system-optimization",
+      "name": "系统优化",
+      "title": "Windows 系统优化与资源管理专题",
+      "description": "理性讲解 Windows 10/11 开机自启项精简、内存与虚拟内存调优、存储感知空间释放及 WSL2 内存限制配置，拒绝破坏稳定性的暴力精简。",
+      "intro": "真正的 Windows 系统优化不是随意删除系统核心组件或禁用安全更新，而是在保障稳定性与安全基线的前提下，减少无效后台驻留、合理分配内存与磁盘空间，让开发工具与日常软件长期保持流畅响应。",
+      "keywords": {
+        "primary": [
+          "Windows系统优化",
+          "Windows性能调优"
+        ],
+        "secondary": [
+          "Windows开机启动项管理",
+          "WSL2内存限制",
+          "Windows磁盘清理"
+        ],
+        "longTail": [
+          "WSL2占用内存过高如何通过wslconfig限制",
+          "Windows 11怎么安全关闭不必要的后台自启",
+          "Windows虚拟内存应该自动管理还是手动设置"
+        ]
+      },
+      "existingSoftwareArticleIds": [
+        "docker-desktop-setup",
+        "os-windows-network-reset"
+      ],
+      "existingBlogSlugs": [
+        "windows-client-setup"
+      ],
+      "relatedColumnSlugs": [
+        "docker-desktop",
+        "obsidian",
+        "bitwarden"
+      ],
+      "plannedArticles": [
+        {
+          "slug": "win-wslconfig-memory-cpu-tuning",
+          "plannedUrl": "/software/article/win-wslconfig-memory-cpu-tuning/",
+          "title": "解决 Vmmem 内存暴涨：Windows 下 .wslconfig 限制 WSL2 与 Docker 内存 CPU 实操",
+          "keywords": [
+            "WSL2内存限制",
+            "Vmmem占用高",
+            "wslconfig配置"
+          ],
+          "searchIntent": "系统调优",
+          "summary": "针对运行 Docker Desktop 或 WSL2 后物理内存被占满导致宿主机卡顿的问题，演示 .wslconfig 合理配额与 autoMemoryReclaim 自动回收。",
+          "outline": [
+            "一、为什么 Vmmem 进程会随着容器运行不断吃掉可用内存",
+            "二、在用户根目录创建 .wslconfig 并设置 memory 与 processors 上限",
+            "三、启用 experimental.autoMemoryReclaim=gradual 自动释放空闲缓存",
+            "四、配合 wsl --shutdown 生效与不同内存机型（16G/32G）推荐配置"
+          ]
+        },
+        {
+          "slug": "win-startup-services-safe-tuning",
+          "plannedUrl": "/software/article/win-startup-services-safe-tuning/",
+          "title": "Windows 11 开机提速与后台服务精简：只关“非必须项”而不误伤系统功能",
+          "keywords": [
+            "Windows开机启动项",
+            "Windows后台服务优化",
+            "任务管理器启动项"
+          ],
+          "searchIntent": "系统调优",
+          "summary": "区分哪些自启项可以安全禁用、哪些代理与输入法服务必须保留，并说明微软官方 Sysinternals Autoruns 的核查边界。",
+          "outline": [
+            "一、使用任务管理器识别“高启动影响”的第三方驻留软件",
+            "二、浏览器后台加速、云盘更新器与显卡托盘工具的取舍",
+            "三、为什么不要随便用脚本禁用 Windows Update 与 Defender 服务",
+            "四、电源模式与高性能/平衡计划在笔记本与台式机上的选择"
+          ]
+        },
+        {
+          "slug": "win-c-drive-storage-sense-guide",
+          "plannedUrl": "/software/article/win-c-drive-storage-sense-guide/",
+          "title": "Windows C 盘空间告急安全瘦身：存储感知、Docker 虚拟磁盘迁移与休眠文件管理",
+          "keywords": [
+            "Windows C盘清理",
+            "存储感知",
+            "Docker镜像迁移"
+          ],
+          "searchIntent": "空间优化",
+          "summary": "利用系统原生存储感知、Windows 更新清理以及安全的虚拟磁盘迁移方法释放数十 GB C 盘空间，绝不乱删 WinSxS 目录。",
+          "outline": [
+            "一、严禁手动删除的文件夹：WinSxS、System32 与重要驱动缓存",
+            "二、开启 Windows“存储感知”自动清理临时文件与旧更新包",
+            "三、将 Docker Desktop 镜像数据目录安全迁移至非系统盘（D/E 盘）",
+            "四、根据是否使用休眠功能决定休眠文件（hiberfil.sys）的保留或精简"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "网上常见的“Windows 极限精简脚本”和一键关闭所有服务，适合主力工作电脑吗？",
+          "answer": "不建议在主力工作或学习电脑上运行来源不明的所谓“极限精简脚本”。这类脚本往往会暴力移除系统商店核心组件、禁用系统安全补丁更新通道、关闭内置防病毒实时防护甚至删改系统核心注册表权限，短期内虽然看似减少了几百兆后台内存占用，但后续极易引发系统大版本更新失败、容器与虚拟化子系统无法启用、常用应用商店软件闪退等难以逆转的连锁故障。理性的系统优化应当聚焦于管理第三方软件开机自启、限制虚拟化子系统最大内存配额以及定期使用系统原生存储感知清理临时文件。"
+        },
+        {
+          "question": "Windows 开启 Docker Desktop 后 Vmmem 进程占用一半以上内存，怎么安全限制？",
+          "answer": "容器桌面版在系统上默认借助轻量级虚拟机子系统运行，底层内核默认最多可申请宿主机一半的物理内存容量，且通常不会主动把空闲的文件读取缓存及时归还给宿主机，因此在十六吉字节内存的笔记本或台式机上很容易引起整体界面卡顿。最标准的解决方式是在当前系统用户主目录下新建名为虚拟机配置文件的纯文本文件，在配置段落中明确写入四吉字节或六吉字节内存上限，同时开启自动内存回收参数，保存文件后在终端执行子系统关闭命令并重启容器服务即可立即生效，完全不影响容器正常运行。"
+        },
+        {
+          "question": "Windows 11 提示 C 盘空间不足时，WinSxS 文件夹很大可以直接手动删除吗？",
+          "answer": "绝对不能直接手动删除系统盘组件存储目录内的任何文件。该目录内部包含了海量系统核心文件的硬链接索引、功能按需安装组件以及系统更新回滚所需的完整备份文件，看似体积庞大其实大多与其他系统目录共享同一份物理磁盘扇区，强行手动删除会导致系统核心组件损坏、无法安装后续安全补丁甚至重启后系统无法正常进入桌面。正确且安全的瘦身方法是在系统设置“存储 -> 临时文件”中勾选“以前的 Windows 安装”与“更新清理”，或者以管理员身份运行官方系统组件清理命令释放空间。"
+        }
+      ]
+    },
+    {
+      "slug": "drivers-compatibility",
+      "name": "驱动与兼容性",
+      "title": "Windows 驱动管理与软硬件兼容性专题",
+      "description": "覆盖 Wintun 虚拟网卡驱动排查、Hyper-V 与 WSL2 虚拟化开启、显卡网卡驱动正规更新渠道，以及老旧软件兼容模式设置。",
+      "intro": "网络卡顿、虚拟机启动报错、代理 TUN 模式打不开，很多时候问题不在应用层，而在驱动程序签名、虚拟化开关或版本兼容上。本专题帮助您建立安全的驱动维护习惯，远离流氓驱动精灵工具。",
+      "keywords": {
+        "primary": [
+          "Windows驱动管理",
+          "Windows兼容性"
+        ],
+        "secondary": [
+          "Wintun虚拟网卡驱动",
+          "Hyper-V与WSL2开启",
+          "网卡驱动更新"
+        ],
+        "longTail": [
+          "Clash Verge开启TUN模式提示Wintun创建失败怎么办",
+          "Windows 11开启WSL2需要打开哪些虚拟化功能",
+          "Windows使用第三方驱动软件的风险有哪些"
+        ]
+      },
+      "existingSoftwareArticleIds": [
+        "clash-verge-rev-setup",
+        "docker-desktop-setup"
+      ],
+      "existingBlogSlugs": [
+        "windows-client-setup"
+      ],
+      "relatedColumnSlugs": [
+        "clash-verge-rev",
+        "docker-desktop",
+        "clash-meta"
+      ],
+      "plannedArticles": [
+        {
+          "slug": "win-wintun-driver-conflict-fix",
+          "plannedUrl": "/software/article/win-wintun-driver-conflict-fix/",
+          "title": "Windows 代理客户端 TUN 模式报错排查：Wintun 虚拟网卡驱动安装、冲突与残留清理",
+          "keywords": [
+            "Wintun驱动",
+            "TUN模式报错",
+            "虚拟网卡冲突"
+          ],
+          "searchIntent": "驱动排障",
+          "summary": "详解 Wintun 驱动在设备管理器中的状态核查、多款代理软件同时安装虚拟网卡导致的冲突清理与管理员服务重装方法。",
+          "outline": [
+            "一、什么是 Wintun 驱动？它与早期 TAP-Windows 驱动有何区别",
+            "二、Clash Verge Rev 开启 TUN 失败的常见权限与杀毒拦截原因",
+            "三、在设备管理器中查看隐藏的虚拟网卡并卸载残留适配器",
+            "四、避免同时运行多款开启 TUN 模式的 VPN 或加速软件"
+          ]
+        },
+        {
+          "slug": "win-hyperv-wsl2-virtualization-guide",
+          "plannedUrl": "/software/article/win-hyperv-wsl2-virtualization-guide/",
+          "title": "Windows 10/11 启用虚拟化与 WSL2/Hyper-V：BIOS 设置、系统功能勾选与内核更新",
+          "keywords": [
+            "WSL2虚拟化开启",
+            "Hyper-V启用",
+            "Docker无法启动"
+          ],
+          "searchIntent": "兼容性配置",
+          "summary": "一步步核对主板 Intel VT-x / AMD-V、Windows“适用于 Linux 的 Windows 子系统”与“虚拟机平台”功能，解决 Docker 启动报错。",
+          "outline": [
+            "一、在任务管理器性能选项卡确认“虚拟化：已启用”",
+            "二、启用或关闭 Windows 功能中需要勾选的关键虚拟化组件",
+            "三、Windows 11 家庭版与专业版在 Hyper-V 支持上的实际差异",
+            "四、运行 wsl --update 确保内核与 Docker Desktop 保持兼容"
+          ]
+        },
+        {
+          "slug": "win-official-driver-update-guide",
+          "plannedUrl": "/software/article/win-official-driver-update-guide/",
+          "title": "远离第三方驱动工具：Windows 网卡、显卡与主板芯片组驱动的官方获取与回滚策略",
+          "keywords": [
+            "Windows驱动更新",
+            "网卡驱动回滚",
+            "官方驱动下载"
+          ],
+          "searchIntent": "驱动维护",
+          "summary": "说明为何不推荐第三方驱动大师类软件，并演示如何通过品牌官网、Intel/Realtek 官方支持及设备管理器回滚问题驱动。",
+          "outline": [
+            "一、为什么没有问题时不建议盲目追新升级主板与网卡驱动",
+            "二、台式机主板品牌与笔记本厂商官方支持页面的正确检索方式",
+            "三、Wi-Fi 断流或睡眠唤醒断网时的网卡节能设置与驱动检查",
+            "四、更新驱动后出现异常时，如何在设备管理器中一键“回退驱动程序”"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "在 Windows 上更新网卡或显卡驱动，使用第三方驱动软件方便吗？有什么隐患？",
+          "answer": "不建议使用第三方一键驱动管家类工具。此类软件不仅常带有大量广告弹窗与静默捆绑推广程序，还经常把未经充分适配的公版测试驱动强行覆盖到笔记本厂商定制硬件上，反而引发蓝牙连接消失、无线网卡间歇断流、系统蓝屏死机或睡眠唤醒黑屏等棘手兼容性故障。最稳妥的维护方式是日常优先依赖系统更新推送的经过微软数字签名认证的稳定驱动；如果确实需要手动升级以修复特定硬件漏洞或断流问题，请直接前往笔记本品牌官网或芯片原厂官方网站下载对应型号的独立安装包。"
+        },
+        {
+          "question": "Windows 11 开启 Clash Verge Rev 的 TUN 模式时提示网卡创建失败怎么处理？",
+          "answer": "提示虚拟网卡创建失败通常由三个原因引起：第一是没有安装或未正常启动客户端内置的系统服务模式，普通用户账户权限无法直接向系统内核加载虚拟网卡驱动，需前往软件设置页面安装并重启系统服务；第二是电脑上同时运行了其他网络加速器、企业远程接入软件或残留了旧版虚拟网卡导致命名冲突，需彻底退出同类软件并在设备管理器开启“显示隐藏的设备”卸载冲突适配器；第三是本地安全防护软件误拦截了驱动释放，核对官方数字签名无误后将客户端安装目录加入安全排除项即可恢复正常。"
+        },
+        {
+          "question": "Windows 11 家庭版没有完整的 Hyper-V 管理界面，还能正常运行 Docker Desktop 和 WSL2 吗？",
+          "answer": "可以正常运行，完全无需为了使用容器开发而专门花钱升级或重装专业版系统。虽然家庭版默认不开放完整的图形化虚拟机管理控制台，但微软已经向家庭版完整开放了基于底层虚拟化平台的子系统引擎与虚拟机平台核心组件。只要在电脑开机阶段进入主板固件设置界面确认开启了处理器硬件虚拟化支持，并在系统控制面板的“启用或关闭系统功能”中勾选“适用于 Linux 的系统子系统”与“虚拟机平台”两项，重启后家庭版用户即可顺畅安装并运行容器桌面端环境，日常拉取镜像与本地调试均不受限。"
+        }
+      ]
+    },
+    {
+      "slug": "security-privacy",
+      "name": "安全与隐私",
+      "title": "Windows 安全加固与隐私保护专题",
+      "description": "围绕 Windows Defender 安全基线、BitLocker 磁盘加密、Bitwarden 密码与通行密钥管理，以及开源软件供应链安全提供实用指南。",
+      "intro": "连接海外网络服务与高频使用 AI 工具后，账号凭据、API 密钥与本地敏感文档面临更高的暴露风险。本专题帮助您在不影响正常开发与上网体验的前提下，构建可靠的 Windows 安全与隐私防线。",
+      "keywords": {
+        "primary": [
+          "Windows安全设置",
+          "Windows隐私保护"
+        ],
+        "secondary": [
+          "Windows Defender设置",
+          "BitLocker加密",
+          "Windows密码安全"
+        ],
+        "longTail": [
+          "Windows自带Defender安全吗还需要装杀毒软件吗",
+          "Windows开启BitLocker加密前需要注意什么",
+          "如何保护Windows电脑上的API密钥与浏览器密码"
+        ]
+      },
+      "existingSoftwareArticleIds": [
+        "bitwarden-onboarding",
+        "bitwarden-troubleshooting",
+        "obsidian-sync-guide"
+      ],
+      "existingBlogSlugs": [
+        "airport-buying-guide"
+      ],
+      "relatedColumnSlugs": [
+        "bitwarden",
+        "obsidian",
+        "localsend"
+      ],
+      "plannedArticles": [
+        {
+          "slug": "win-defender-smartscreen-baseline",
+          "plannedUrl": "/software/article/win-defender-smartscreen-baseline/",
+          "title": "Windows 安全中心实战：Defender 防护机制、受控文件夹访问与安全排除项边界",
+          "keywords": [
+            "Windows Defender",
+            "受控文件夹访问",
+            "SmartScreen"
+          ],
+          "searchIntent": "安全加固",
+          "summary": "解析 Windows Defender 与 SmartScreen 的防护能力，教您如何正确使用排除项而不盲目关闭实时保护。",
+          "outline": [
+            "一、Windows 10/11 原生 Windows 安全中心的防护覆盖范围",
+            "二、启用“受控文件夹访问”防范勒索软件篡改文档与桌面目录",
+            "三、开发编译目录或代理内核被误报时，最小范围添加排除项的原则",
+            "四、如何防范钓鱼弹窗与假冒系统更新的社交工程攻击"
+          ]
+        },
+        {
+          "slug": "win-bitlocker-recovery-key-guide",
+          "plannedUrl": "/software/article/win-bitlocker-recovery-key-guide/",
+          "title": "笔记本防盗必备：Windows BitLocker 全盘加密启用与恢复密钥安全备份指南",
+          "keywords": [
+            "BitLocker加密",
+            "恢复密钥备份",
+            "Windows磁盘加密"
+          ],
+          "searchIntent": "安全设置",
+          "summary": "说明设备丢失时磁盘未加密的风险，演示开启设备加密/BitLocker 并在 Bitwarden 或纸质介质安全备份 48 位恢复密钥的规范步骤。",
+          "outline": [
+            "一、为什么笔记本电脑即便设置了登录密码，未加密的硬盘仍可直接读取",
+            "二、核对设备加密与 BitLocker 在 Windows 家庭版/专业版中的可用性",
+            "三、最重要的一步：将 48 位恢复密钥备份至微软账号与密码管理器",
+            "四、更换主板、更新 BIOS 或重装系统前暂停 BitLocker 的注意事项"
+          ]
+        },
+        {
+          "slug": "win-privacy-browser-credential-safety",
+          "plannedUrl": "/software/article/win-privacy-browser-credential-safety/",
+          "title": "Windows 隐私与凭据安全：告别浏览器明文同步，迁移至 Bitwarden 与端到端加密工作流",
+          "keywords": [
+            "Windows凭据安全",
+            "Bitwarden密码管理",
+            "Windows隐私设置"
+          ],
+          "searchIntent": "隐私保护",
+          "summary": "对比浏览器默认密码库与独立开源密码管理器的安全差异，并梳理 Windows 诊断数据、剪贴板云同步与局域网发现隐私设置。",
+          "outline": [
+            "一、为什么不建议把高价值账号与支付密码全部留在本地浏览器自动填充中",
+            "二、用 Bitwarden Windows 客户端与浏览器扩展接管全平台密码与 TOTP",
+            "三、检查 Windows 隐私设置：关闭跨设备剪贴板历史云同步与广告 ID",
+            "四、敏感配置（订阅链接、API Key）的本地存放与脱敏习惯"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Windows 10/11 自带的 Windows Defender 够用吗？还需要额外安装第三方杀毒软件吗？",
+          "answer": "对于绝大多数个人用户和软件开发者而言，桌面系统原生内置的“安全中心”防护引擎已经完全够用，甚至在系统兼容性与稳定性上往往优于多数商业或免费第三方杀毒软件。它与操作系统内核深度集成，没有讨厌的弹窗广告和额外后台资源抢占问题，并在多项独立安全评测中长期保持极高检出率。只要日常配合开启应用筛选保护与受控文件夹访问功能、坚持只从软件官方仓库下载安装包并定期安装系统安全更新，就完全无需再装其他第三方安全卫士类软件，也能避免引发虚拟网卡驱动冲突。"
+        },
+        {
+          "question": "开启 Windows BitLocker 或设备加密后，最容易忽略的致命风险是什么？",
+          "answer": "开启全盘磁盘加密或设备加密后，最容易导致个人重要数据永久丢失的致命风险是“没有妥善备份四十八位数字恢复密钥”。当电脑日后进行主板固件升级、更改安全启动状态、更换硬件配件或遭遇异常断电导致安全芯片校验发生变化时，系统开机阶段就会强制要求输入这串数字恢复密钥才能解锁系统盘。一旦丢失恢复密钥且微软在线账户未成功同步备份，硬盘里的加密数据几乎无法通过常规手段找回。因此开启加密后务必立即将其额外保存一份到密码管理器或离线纸质安全位置妥善保管。"
+        },
+        {
+          "question": "把机场订阅链接或 AI API Key 保存在 Windows 桌面的记事本里安全吗？",
+          "answer": "将包含认证凭据的机场订阅链接或付费人工智能接口密钥以纯文本形式长期存放在系统桌面或公共下载文件夹中存在较高泄露风险。任何获取当前用户权限的恶意软件、甚至被误授权自动上传的网盘同步客户端、系统截屏识别或远程协助工具都可能直接读取这些明文文本文件，造成额度被盗刷或订阅流量异常耗尽。更安全的做法是将密钥和订阅原文统一存放在经过端到端加密的开源密码管理器安全笔记条目中，在开发项目中使用本地环境变量文件管理密钥并配置版本控制忽略。"
+        }
+      ]
+    },
+    {
+      "slug": "software-tutorials",
+      "name": "软件使用教程",
+      "title": "Windows 软件使用与效率工作流教程专题",
+      "description": "覆盖 Clash Verge Rev、sing-box、Bitwarden、Docker Desktop、Git、Obsidian 与 LocalSend 在 Windows 下的实操教程与高效协同工作流。",
+      "intro": "选对好工具只是第一步，把它无缝融入自己的日常学习与开发流才是关键。本专题按“一软件一专栏”原则汇总 Windows 端主流开源与效率软件的实战用法，帮助您快速上手并建立标准化操作习惯。",
+      "keywords": {
+        "primary": [
+          "Windows软件教程",
+          "Windows效率工具"
+        ],
+        "secondary": [
+          "Clash Verge Rev教程",
+          "Git Windows配置",
+          "Obsidian与LocalSend教程"
+        ],
+        "longTail": [
+          "Windows新手如何配置Git SSH与代理",
+          "Windows电脑怎么用LocalSend高速传文件给手机",
+          "Windows下Obsidian本地知识库怎么同步"
+        ]
+      },
+      "existingSoftwareArticleIds": [
+        "clash-verge-rev-setup",
+        "clash-verge-rev-script",
+        "bitwarden-onboarding",
+        "git-setup-proxy",
+        "obsidian-sync-guide",
+        "localsend-guide"
+      ],
+      "existingBlogSlugs": [
+        "ai-tools-directory-2026"
+      ],
+      "relatedColumnSlugs": [
+        "bitwarden",
+        "clash-verge-rev",
+        "git",
+        "obsidian",
+        "localsend"
+      ],
+      "plannedArticles": [
+        {
+          "slug": "win-developer-starter-stack",
+          "plannedUrl": "/software/article/win-developer-starter-stack/",
+          "title": "Windows 11 新机开发与学习环境标准化装机指南：从终端美化到代理、Git 与容器协同",
+          "keywords": [
+            "Windows新机装机",
+            "Windows Terminal配置",
+            "开发环境搭建"
+          ],
+          "searchIntent": "实操指南",
+          "summary": "为新入手 Windows 电脑的学生与开发者梳理一套干净可复现的装机顺序：Windows Terminal、winget、代理客户端、Git 与 Docker Desktop。",
+          "outline": [
+            "一、装机第一步：更新系统、启用扩展名与配置 Windows Terminal",
+            "二、网络与安全基线：部署 Bitwarden 与 Clash Verge Rev",
+            "三、工程工具链：Git for Windows、Node/Python 与 WSL2 容器环境",
+            "四、导出装机配置与知识库备份，实现跨设备快速迁移"
+          ]
+        },
+        {
+          "slug": "win-clash-verge-rev-rules-workflow",
+          "plannedUrl": "/software/article/win-clash-verge-rev-rules-workflow/",
+          "title": "Windows 下 Clash Verge Rev 进阶实战：AI 工具专属分流组与自定义脚本覆写",
+          "keywords": [
+            "Clash Verge Rev分流",
+            "AI工具分流规则",
+            "Merge覆写脚本"
+          ],
+          "searchIntent": "进阶教程",
+          "summary": "演示如何在不修改机场原始订阅的前提下，利用 Merge/Script 覆写规则让 Claude、ChatGPT 与 GitHub 自动锁定低风控干净地区节点。",
+          "outline": [
+            "一、为什么不能每次更新订阅都手动去改下载下来的 YAML 文件",
+            "二、Clash Verge Rev 全局扩展脚本（Script）与 Merge 的工作时机",
+            "三、为 AI 对话工具与编程助手单独分配策略组与节点筛选正则",
+            "四、保存规则模板并在多台 Windows 设备间快速复用"
+          ]
+        },
+        {
+          "slug": "win-obsidian-git-localsend-workflow",
+          "plannedUrl": "/software/article/win-obsidian-git-localsend-workflow/",
+          "title": "Windows 个人知识管理与跨设备传输组合：Obsidian + Git 自动备份与 LocalSend 传图",
+          "keywords": [
+            "Obsidian Git同步",
+            "LocalSend跨设备传输",
+            "Windows知识库工作流"
+          ],
+          "searchIntent": "效率工作流",
+          "summary": "结合 Obsidian 本地 Markdown 仓库、Git 私有仓库版本备份以及 LocalSend 手机快速传图，打造零云盘限速的个人知识流。",
+          "outline": [
+            "一、为什么本地 Markdown + Git 是长期保存技术笔记的最可靠组合",
+            "二、Windows 端配置 Obsidian Git 插件定时提交与 SSH 免密推送",
+            "三、手机拍照或录屏后通过 LocalSend 秒传至 Windows 笔记附件目录",
+            "四、冲突合并排查与多端（Windows/iOS/Android）协同注意事项"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Windows 新手同时需要代理上网、写代码和管密码，推荐从哪几款开源软件开始？",
+          "answer": "如果您希望在电脑上搭建一套干净、免费且长期可维护的工具组合，推荐从几款口碑稳定的开源核心软件起步：网络代理选择基于现代内核的桌面客户端；密码与双重验证令牌管理选择支持端到端加密的开源密码库；代码版本控制与笔记备份选择标准命令行工具；局域网向手机无线传文件选择开源局域网传输工具，长期技术知识沉淀则选择本地纯文本双链笔记软件。这几款工具都拥有透明的官方发布渠道，互不捆绑广告弹窗，且在本站各自独立软件专栏下都有完整的安装、配置与排障指南。"
+        },
+        {
+          "question": "在 Windows 上使用 Clash Verge Rev 修改分流规则后，下次更新订阅会被覆盖掉吗？",
+          "answer": "如果您直接用文本编辑器去修改客户端缓存目录下的原始订阅配置文本，那么每次点击刷新订阅时，服务商下发的新配置确实会直接覆盖您的手动修改。正确且一劳永逸的做法是在桌面客户端的“订阅”管理页面右键对应配置卡片，使用“局部覆写脚本”或“全局扩展配置”功能来追加自定义分流规则、域名解析策略或专属节点分组。这样无论上游机场订阅多久更新一次节点列表或增删线路，您的自定义分流逻辑都会在每次更新后自动重新注入并持续保持生效，省去重复手动改写的麻烦。"
+        },
+        {
+          "question": "为什么文章强调“一软件一专栏”，不把 Docker、Git、Clash 混在一篇长文章里？",
+          "answer": "不同软件的运行机制、支持操作系统以及排障方式完全不同：例如桌面代理客户端与通用内核涉及虚拟网卡驱动、域名解析与订阅分流规则；容器桌面环境依赖虚拟机子系统与镜像存储目录管理；开源密码管理器关注端到端加密与通行密钥解锁；局域网传输工具则关注设备发现协议与系统防火墙端口放行。将它们各自拆分为独立软件专栏，并严格区分安装、配置、使用与故障排查四个维度，能让您在遇到特定软件问题时直接精准定位对应方案，避免被无关内容与混杂步骤干扰阅读。"
+        }
+      ]
+    }
+  ],
+  "softwarePlans": [
+    {
+      "slug": "bitwarden",
+      "name": "Bitwarden",
+      "windowsFocus": "Windows 桌面客户端 + Edge/Chrome 扩展 + Windows Hello 生物识别解锁",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "安装与入门",
+          "title": "Bitwarden 开源密码管理器新手入门与安全配置全指南",
+          "url": "/software/article/bitwarden-onboarding/"
+        },
+        {
+          "stage": "已发布",
+          "type": "故障排查",
+          "title": "Bitwarden 同步延迟、自动填充失效与两步验证异常排查指南",
+          "url": "/software/article/bitwarden-troubleshooting/"
+        },
+        {
+          "stage": "已发布",
+          "type": "配置与安全",
+          "title": "Windows 下 Bitwarden 启用 Windows Hello 指纹/PIN 解锁与 Passkey 通行密钥配置",
+          "url": "/software/article/bitwarden-windows-hello-passkey/"
+        }
+      ]
+    },
+    {
+      "slug": "clash-verge-rev",
+      "name": "Clash Verge Rev",
+      "windowsFocus": "Windows 10/11 桌面客户端 + Service Mode + Wintun 虚拟网卡 + Merge 覆写",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "安装与配置",
+          "title": "Clash Verge Rev 桌面端安装与 TUN 模式完整配置教程",
+          "url": "/software/article/clash-verge-rev-setup/"
+        },
+        {
+          "stage": "已发布",
+          "type": "使用与进阶",
+          "title": "Clash Verge Rev 订阅覆写脚本（Script/Merge）编写与 AI 分流实战",
+          "url": "/software/article/clash-verge-rev-script/"
+        },
+        {
+          "stage": "已发布",
+          "type": "故障排查",
+          "title": "Windows Clash Verge Rev 订阅更新失败、TUN 断流与 UWP 回环放行排查",
+          "url": "/software/article/clash-verge-rev-win-troubleshooting/"
+        }
+      ]
+    },
+    {
+      "slug": "clash-meta",
+      "name": "Clash.Meta (Mihomo)",
+      "windowsFocus": "Windows 核心引擎架构、VLESS/Reality 传输参数与内核升级切换",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "核心配置",
+          "title": "Clash.Meta（Mihomo）核心架构解析：VLESS、Reality 与规则集配置指南",
+          "url": "/software/article/clash-meta-core/"
+        },
+        {
+          "stage": "已发布",
+          "type": "跨平台参考",
+          "title": "Clash.Meta（Mihomo）在 Linux 服务器的 systemd 守护进程与面板部署",
+          "url": "/software/article/clash-meta-systemd/"
+        },
+        {
+          "stage": "已发布",
+          "type": "Windows 使用",
+          "title": "Windows 端如何切换 Mihomo Alpha/正式版内核与排查 GeoIP 数据库更新失败",
+          "url": "/software/article/clash-meta-windows-kernel/"
+        }
+      ]
+    },
+    {
+      "slug": "sing-box",
+      "name": "sing-box",
+      "windowsFocus": "Windows 命令行/GUI 接入、JSON 规则集（SRS）与 Clash 迁移对比",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "安装与入门",
+          "title": "sing-box 全平台通用代理平台入门：核心概念与配置文件结构解析",
+          "url": "/software/article/sing-box-intro/"
+        },
+        {
+          "stage": "已发布",
+          "type": "故障排查",
+          "title": "sing-box 常见报错排查：DNS 环路、规则版本不兼容与 TUN 冲突解决",
+          "url": "/software/article/sing-box-troubleshooting/"
+        },
+        {
+          "stage": "已发布",
+          "type": "Windows 配置",
+          "title": "Windows 下运行 sing-box 客户端与 .srs 二进制规则集配置实践",
+          "url": "/software/article/sing-box-windows-config/"
+        }
+      ]
+    },
+    {
+      "slug": "docker-desktop",
+      "name": "Docker Desktop",
+      "windowsFocus": "Windows 10/11 WSL2 后端、Vmmem 内存限制、代理拉取镜像与磁盘迁移",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "安装与配置",
+          "title": "Docker Desktop 安装、WSL2 后端调优与镜像代理配置完整教程",
+          "url": "/software/article/docker-desktop-setup/"
+        },
+        {
+          "stage": "已发布",
+          "type": "故障排查",
+          "title": "Docker Desktop 常见故障排查：镜像拉取超时、WSL2 内存溢出与端口占用",
+          "url": "/software/article/docker-desktop-troubleshooting/"
+        },
+        {
+          "stage": "已发布",
+          "type": "使用与优化",
+          "title": "Windows Docker Desktop 虚拟磁盘迁移至 D 盘与 Compose 本地开发实战",
+          "url": "/software/article/docker-desktop-windows-disk/"
+        }
+      ]
+    },
+    {
+      "slug": "git",
+      "name": "Git",
+      "windowsFocus": "Git for Windows 安装、SSH 多账号配置、HTTP/SOCKS5 代理与换行符规范",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "安装与配置",
+          "title": "Git 安装、SSH 密钥配置与 HTTP/SOCKS5 代理加速完整教程",
+          "url": "/software/article/git-setup-proxy/"
+        },
+        {
+          "stage": "已发布",
+          "type": "故障排查",
+          "title": "Git 常见故障排查：SSL 证书报错、SSH 连接重置与代理端口冲突",
+          "url": "/software/article/git-troubleshooting/"
+        },
+        {
+          "stage": "已发布",
+          "type": "Windows 使用",
+          "title": "Git for Windows 换行符（autocrlf）规范与 Credential Manager 凭据管理",
+          "url": "/software/article/git-windows-crlf-credential/"
+        }
+      ]
+    },
+    {
+      "slug": "obsidian",
+      "name": "Obsidian",
+      "windowsFocus": "Windows 本地 Markdown 仓库、Git/WebDAV 同步、AI 插件与附件管理",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "安装与同步",
+          "title": "Obsidian 本地优先双链知识库安装、多端同步与插件入门教程",
+          "url": "/software/article/obsidian-sync-guide/"
+        },
+        {
+          "stage": "已发布",
+          "type": "故障排查",
+          "title": "Obsidian 常见故障排查：同步冲突、插件卡顿与图片路径丢失修复",
+          "url": "/software/article/obsidian-troubleshooting/"
+        },
+        {
+          "stage": "已发布",
+          "type": "Windows 使用",
+          "title": "Windows 下 Obsidian 搭配 Git 自动备份与本地图片压缩插件工作流",
+          "url": "/software/article/obsidian-windows-workflow/"
+        }
+      ]
+    },
+    {
+      "slug": "localsend",
+      "name": "LocalSend",
+      "windowsFocus": "Windows 防火墙 53317 端口放行、局域网绕过 TUN 代理与高速传文件",
+      "articles": [
+        {
+          "stage": "已发布",
+          "type": "安装与使用",
+          "title": "LocalSend 开源局域网传输工具全平台安装与高速传文件指南",
+          "url": "/software/article/localsend-guide/"
+        },
+        {
+          "stage": "已发布",
+          "type": "故障排查",
+          "title": "LocalSend 找不到设备与传输中断排查：防火墙、AP 隔离与代理 TUN 冲突",
+          "url": "/software/article/localsend-troubleshooting/"
+        },
+        {
+          "stage": "已发布",
+          "type": "Windows 配置",
+          "title": "Windows 11 专用网络与防火墙放行 LocalSend 53317 端口标准配置",
+          "url": "/software/article/localsend-windows-firewall/"
+        }
+      ]
+    }
+  ]
+}

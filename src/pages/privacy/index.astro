@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/siteData';
+---
+
+<BaseLayout
+  title="隐私政策"
+  description="机场学习站（jichangxxz.homes）隐私保护政策：纯静态站点架构、零个人账号收集、站内本地检索与外链跳转声明。"
+>
+  <article class="brand-card p-6 md:p-8 article-prose">
+    <h1 class="text-2xl font-extrabold m-0 mb-3" style="color: var(--color-text-main);">
+      隐私政策（{SITE_INFO.name}）
+    </h1>
+    <p>最近更新日期：{SITE_INFO.lastUpdated}</p>
+
+    <h2>一、站点架构与信息收集说明</h2>
+    <p>
+      <strong>{SITE_INFO.name}</strong>（正式域名：<code>{SITE_INFO.domain}</code>）采用纯静态网页生成架构，本站不设立用户注册系统、不强制收集访客姓名、手机号、邮箱地址或支付凭据。
+    </p>
+
+    <h2>二、站内搜索与本地存储</h2>
+    <p>
+      站内搜索框通过读取静态索引文件 <code>/search-index.json</code> 在您的本地浏览器内存中完成关键词匹配，不会将您的搜索词上传至任何第三方行为分析追踪服务器。
+    </p>
+
+    <h2>三、外部推广与第三方链接</h2>
+    <p>
+      当您通过本站 <code>/go/品牌标识/</code> 白名单跳转至第三方服务商官网或软件官方站点时，后续的数据收集与隐私条款受对应目标站点自身的隐私政策约束。建议您在第三方网站注册前仔细阅读其条款并使用独立密码管理方案。
+    </p>
+  </article>
+</BaseLayout>

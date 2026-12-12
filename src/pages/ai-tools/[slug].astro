@@ -1,0 +1,179 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import { resolveAiToolCluster } from '../../lib/topicClusters';
+import { SITE_INFO } from '../../lib/siteData';
+
+export async function getStaticPaths() {
+  const tools = await getCollection('aiTools');
+  return tools.map((entry) => ({
+    params: { slug: entry.data.toolSlug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const allTools = await getCollection('aiTools');
+const relatedTools = allTools
+  .filter((t) => t.data.toolSlug !== entry.data.toolSlug && t.data.category === entry.data.category)
+  .slice(0, 4);
+const aiCluster = resolveAiToolCluster(entry.data.category);
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: entry.data.name,
+  applicationCategory: entry.data.category,
+  operatingSystem: entry.data.platforms.join(', '),
+  description: entry.data.summary,
+  url: `${SITE_INFO.domain}/ai-tools/${entry.data.toolSlug}/`,
+  author: {
+    '@type': 'Organization',
+    name: entry.data.developer,
+  },
+};
+
+const faqSchema =
+  entry.data.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: entry.data.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : null;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_INFO.domain}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI工具大全', item: `${SITE_INFO.domain}/ai-tools/` },
+    { '@type': 'ListItem', position: 3, name: entry.data.name, item: `${SITE_INFO.domain}/ai-tools/${entry.data.toolSlug}/` },
+  ],
+};
+
+const schemas = faqSchema ? [breadcrumbSchema, softwareSchema, faqSchema] : [breadcrumbSchema, softwareSchema];
+---
+
+<BaseLayout
+  title={`${entry.data.name} 使用教程与官方档案（${entry.data.category}）`}
+  description={entry.data.summary}
+  jsonLd={schemas}
+>
+  <article class="space-y-6">
+    <section class="brand-card p-6">
+      <nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-4 flex flex-wrap items-center gap-1.5">
+        <a href="/" class="hover:text-teal-700 no-underline text-slate-600">首页</a>
+        <span>/</span>
+        <a href="/ai-tools/" class="hover:text-teal-700 no-underline text-slate-600">AI工具大全</a>
+        <span>/</span>
+        <span class="text-slate-800 font-medium">{entry.data.name}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800">
+          {entry.data.category}
+        </span>
+        <span class="text-xs text-slate-500">最后核实时间：{entry.data.updatedAt}</span>
+      </div>
+
+      <h1 class="text-2xl md:text-3xl font-extrabold m-0 mb-2.5" style="color: var(--color-text-main);">
+        {entry.data.name} 完整使用教程与官方资料核验
+      </h1>
+      <p class="text-sm text-slate-600 m-0 mb-5 leading-relaxed">{entry.data.summary}</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 text-xs">
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">开发商</div>
+          <div class="font-bold text-slate-900 mt-1">{entry.data.developer}</div>
+        </div>
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">收费模式</div>
+          <div class="font-bold text-slate-900 mt-1">{entry.data.pricingModel}</div>
+        </div>
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">参考起步价</div>
+          <div class="font-bold text-teal-800 mt-1">{entry.data.startingPrice}</div>
+        </div>
+        <div class="p-3 rounded-xl border bg-slate-50" style="border-color: var(--color-border);">
+          <div class="text-slate-500">支持平台</div>
+          <div class="font-bold text-slate-900 mt-1 line-clamp-1">{entry.data.platforms.join(' / ')}</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href={entry.data.officialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="brand-btn-primary px-4 py-2 text-sm no-underline"
+        >
+          访问 {entry.data.name} 官方网站 →
+        </a>
+        <a href="/ai-tools/" class="brand-btn-secondary px-4 py-2 text-sm no-underline">
+          返回 AI 工具大全
+        </a>
+      </div>
+    </section>
+
+    <section class="brand-card p-6 md:p-8">
+      <div class="article-prose">
+        <Content />
+      </div>
+    </section>
+
+    <TopicClusterLinks
+      pillar={aiCluster.pillar}
+      extraTopicLink={{ name: 'AI 工具选型导航', url: '/articles/ai-tools-directory-2026/' }}
+      relatedArticles={relatedTools.map((rt) => ({
+        title: `${rt.data.name} 完整使用教程`,
+        url: `/ai-tools/${rt.data.toolSlug}/`,
+        meta: rt.data.category,
+      }))}
+    />
+
+    {entry.data.faqs.length > 0 && (
+      <section class="brand-card p-6">
+        <h2 class="text-lg font-bold m-0 mb-4" style="color: var(--color-text-main);">
+          {entry.data.name} 常见问题（FAQ）
+        </h2>
+        <div class="space-y-3">
+          {entry.data.faqs.map((faq) => (
+            <div class="p-4 rounded-xl bg-slate-50 border" style="border-color: var(--color-border);">
+              <h3 class="text-sm font-bold text-slate-900 m-0 mb-1.5">Q：{faq.question}</h3>
+              <p class="text-xs text-slate-600 m-0 leading-relaxed">A：{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {relatedTools.length > 0 && (
+      <section class="brand-card p-5">
+        <h2 class="text-base font-bold m-0 mb-3">同分类 AI 工具推荐</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {relatedTools.map((rt) => (
+            <a
+              href={`/ai-tools/${rt.data.toolSlug}/`}
+              class="p-3 rounded-xl border bg-slate-50 hover:bg-teal-50 no-underline block"
+              style="border-color: var(--color-border);"
+            >
+              <div class="font-bold text-sm text-slate-900">{rt.data.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5 line-clamp-1">{rt.data.summary}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
